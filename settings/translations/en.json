@@ -2406,7 +2406,11 @@
     "WAF-waarde groot weergeven": "Show WAF value prominently",
     "Tijdnotatie tijdlijn": "Timeline clock format",
     "24 uur (0h, 6h, 12h, 18h)": "24-hour (0h, 6h, 12h, 18h)",
-    "AM/PM (12AM, 6AM, 12PM, 6PM)": "AM/PM (12AM, 6AM, 12PM, 6PM)"
+    "AM/PM (12AM, 6AM, 12PM, 6PM)": "AM/PM (12AM, 6AM, 12PM, 6PM)",
+    "SOC-onbalans permanent bewaken": "Monitor SOC imbalance continuously",
+    "SOC-afwijking moet aanhouden (min)": "SOC deviation must persist for (min)",
+    "SOC-verschil voor waarschuwing (procentpunten)": "SOC difference for warning (percentage points)",
+    "De SOC-bewaking gebruikt het ingestelde SOC-verschil en de ingestelde wachttijd, ook bij stilstaande batterijen, Battery Save, geoptimaliseerde batterijverdeling en uitgeschakelde EMS-sturing. Het verschil hoeft niet verder toe te nemen: bij een grens van 4 procentpunten en 60 minuten volgt de waarschuwing als de spreiding onafgebroken minstens 4 procentpunten blijft. Na een herstart begint de wachttijd zodra alle batterij-SOC’s opnieuw geldig ontvangen zijn. Een daling onder de grens wist de waarschuwing en begint bij een nieuwe afwijking een nieuwe wachttijd. Ontbrekende of meer dan 10 minuten oude SOC geeft status onbekend; na inputherstel begint de wachttijd opnieuw. Een opnieuw ontvangen identieke SOC blijft actuele input. Een SOC-onbalans bewijst geen hardwaredefect.": "SOC monitoring uses the configured SOC difference and delay, including idle batteries, Battery Save, optimised allocation and disabled EMS control. The difference does not need to keep increasing: with a limit of 4 percentage points and 60 minutes, a warning follows when the spread continuously remains at least 4 percentage points. After restart, the delay starts once all battery SOC inputs have been received as valid data. Falling below the limit clears the warning; a new deviation starts a new delay. Missing SOC or SOC older than 10 minutes gives unknown status; after input recovery the delay restarts. An identical SOC received again is current input. SOC imbalance does not prove a hardware defect."
   },
   "phrases": {
     "Voor laadpalen zoals Smappee. HomeFlux stuurt stop, smart of standard. Omdat zo geen deelstroom kan worden opgelegd, stopt HomeFlux de lader wanneer Peak Guard het gevraagde vermogen moet begrenzen.": "For chargers such as Smappee, HomeFlux sends stop, smart or standard. Because this interface cannot command a partial current, HomeFlux stops the charger when Peak Guard needs to limit the requested power.",
@@ -2890,7 +2894,8 @@
     "De mediaan van de laagste dagelijkse SoC is {0}%, terwijl de harde veiligheidsvloer {1}% is. Een lagere spaargrens kan meer opgeslagen energie benutten; harde SoC- en piekreserves blijven beschermd.": "The median daily minimum SoC is {0}%, while the hard safety floor is {1}%. A lower save floor can use more stored energy; hard SoC and peak reserves remain protected.",
     "The median daily minimum SoC is {0}%, while the hard safety floor is {1}%. A lower save floor can use more stored energy; hard SoC and peak reserves remain protected.": "The median daily minimum SoC is {0}%, while the hard safety floor is {1}%. A lower save floor can use more stored energy; hard SoC and peak reserves remain protected.",
     "PV-opvang wacht op batterij-SoC {0}%": "PV capture waiting for battery SoC {0}%",
-    "Permanente sturing uit · {0}": "Permanent control disabled · {0}"
+    "Permanente sturing uit · {0}": "Permanent control disabled · {0}",
+    "SOC-onbalans: de spreiding bedraagt {0} procentpunten en blijft minstens {1} procentpunten gedurende {2} minuten. B{3} {4}%, B{5} {6}%. Controleer de SOC-inputs en batterijwerking; dit is geen vaststelling van een hardwaredefect.": "SOC imbalance: the spread is {0} percentage points and remains at least {1} percentage points for {2} minutes. B{3} {4}%, B{5} {6}%. Check the SOC inputs and battery operation; this does not establish a hardware defect."
   },
   "Na een herstart van de app begint de meetbuffer opnieuw; de oorspronkelijke 48-uurs eindtijd blijft behouden.": "After an app restart, the measurement buffer starts again; the original 48-hour end time remains unchanged.",
   "Aantal dagen": "Number of days",

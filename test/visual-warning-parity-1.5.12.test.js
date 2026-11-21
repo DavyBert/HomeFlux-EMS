@@ -1,0 +1,44 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {JSDOM}=require('jsdom');
+const root=path.resolve(__dirname,'..');
+const outer=fs.readFileSync(path.join(root,'widgets/status/public/index.html'),'utf8');
+const inner=fs.readFileSync(path.join(root,'widgets/status/public/visual.html'),'utf8');
+const dom=new JSDOM('<div id="liveDiagnostics" hidden></div>');
+const ctx=vm.createContext({document:dom.window.document,Date,console});
+vm.runInContext([...outer.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n'),ctx);
+const start=inner.indexOf('function renderLiveDiagnostics(status){');const end=inner.indexOf('function updateLiveStatus(status, history){',start);
+vm.runInContext('const $=id=>document.getElementById(id);\n'+inner.slice(start,end),ctx);
+let checked=0;
+for(const language of ['nl','en','de','fr','es']){
+ const locale=require('../locales/'+language+'.json');
+ const Homey={__:k=>k.split('.').reduce((v,p)=>v?.[p],locale)??k};
+ const keys=Object.keys(locale.widget.status.inputWarnings).filter(k=>!['generic','more'].includes(k));
+ const status={criticalAlert:{id:'balance'},warningText:'SOC-onbalans: test',inputWarnings:keys.map((key,i)=>({id:'test'+i,key,params:{device:2,minutes:11}})),phaseGuard:{enabled:true,evaluatedAt:Date.now(),values:[null,{at:Date.now()-60000,watts:200},{at:Date.now(),watts:300}]}};
+ const oldWarnings=ctx.renderInputWarnings(status.inputWarnings,Homey,true);
+ const classic=[...oldWarnings.querySelectorAll('.input-warning')].map(e=>e.textContent.replace(/^⚠ /,''));
+ const messages=ctx.widgetDiagnosticMessages(status,{},Homey);
+ for(const text of classic)assert.ok(messages.includes(text),`same ${language} text: ${text}`);
+ assert.ok(messages.includes(ctx.criticalAlertText(status.criticalAlert,Homey)));
+ assert.ok(messages.includes(status.warningText));
+ assert.ok(messages.includes(Array.from(ctx.renderPhaseReceptionWarning(status,Homey).children,x=>x.textContent).join(' · ')));
+ ctx.renderLiveDiagnostics({diagnosticMessages:messages});const box=dom.window.document.getElementById('liveDiagnostics');
+ assert.equal(box.hidden,false);assert.equal(box.children.length,messages.length);
+ for(const text of messages)assert.ok(box.textContent.includes(text));
+ const first=box.firstChild;ctx.renderLiveDiagnostics({diagnosticMessages:messages});assert.equal(box.firstChild,first,'unchanged warnings avoid DOM rebuild');
+ ctx.renderLiveDiagnostics({diagnosticMessages:[]});assert.equal(box.hidden,true);assert.equal(box.textContent,'');
+ for(const id of ['input','safety_soc','balance']){const item={criticalAlert:{id},inputWarnings:[]};assert.ok(ctx.widgetDiagnosticMessages(item,{},Homey).includes(ctx.criticalAlertText(item.criticalAlert,Homey)));}
+ checked+=classic.length+5;
+}
+const translated=ctx.widgetDiagnosticMessages({criticalAlert:{id:'input'},inputWarnings:[{id:'grid',key:'gridOld',params:{minutes:2}}]}, {},{__:k=>k});assert.equal(translated.length,1,'same grid duplicate suppression as classic');
+ctx.renderLiveDiagnostics({diagnosticMessages:['<img src=x onerror=alert(1)>']});assert.equal(dom.window.document.querySelector('img'),null,'warnings are rendered safely as text');
+const sent=[];ctx.visualLook=true;ctx.visualView={contentWindow:{postMessage:msg=>sent.push(msg)}};ctx.Homey={__:k=>k};ctx.settings={};
+const sendStart=outer.indexOf('      let sentVisualPlanRevision=null;');const sendEnd=outer.indexOf('      async function requestVisualSavings',sendStart);
+vm.runInContext(outer.slice(sendStart,sendEnd),ctx);
+const input={warningText:'Battery 2 SOC warning',inputWarnings:[]};ctx.sendVisual('homeflux.visual.status',{status:input});
+assert.equal(sent[0].status.diagnosticMessages[0],input.warningText);assert.equal(input.diagnosticMessages,undefined,'host status is not mutated');
+assert.ok(inner.includes('renderLiveDiagnostics(status);'),'called on the existing live status path');
+const body=inner.slice(start,end);assert.ok(!/setInterval|setTimeout|fetch\(|addEventListener/.test(body));
+assert.ok(inner.indexOf('id="liveDiagnostics"')<inner.indexOf('id="metricsSection"'),'warning panel independent of collapsed hero');
+console.log(`Visual/classic warning parity: ${checked} translated messages / priorities in 5 languages, all input errors, phases, imbalance, recovery, safe text, no repeated DOM rebuild or extra requests/timers passed.`);
+dom.window.close();

@@ -5941,7 +5941,11 @@
     "WAF-waarde groot weergeven": "Mostrar el valor WAF en grande",
     "Tijdnotatie tijdlijn": "Formato horario de la línea de tiempo",
     "24 uur (0h, 6h, 12h, 18h)": "24 horas (0h, 6h, 12h, 18h)",
-    "AM/PM (12AM, 6AM, 12PM, 6PM)": "AM/PM (12AM, 6AM, 12PM, 6PM)"
+    "AM/PM (12AM, 6AM, 12PM, 6PM)": "AM/PM (12AM, 6AM, 12PM, 6PM)",
+    "SOC-onbalans permanent bewaken": "Supervisar continuamente el desequilibrio SOC",
+    "SOC-afwijking moet aanhouden (min)": "La desviación SOC debe persistir (min)",
+    "SOC-verschil voor waarschuwing (procentpunten)": "Diferencia SOC para el aviso (puntos porcentuales)",
+    "De SOC-bewaking gebruikt het ingestelde SOC-verschil en de ingestelde wachttijd, ook bij stilstaande batterijen, Battery Save, geoptimaliseerde batterijverdeling en uitgeschakelde EMS-sturing. Het verschil hoeft niet verder toe te nemen: bij een grens van 4 procentpunten en 60 minuten volgt de waarschuwing als de spreiding onafgebroken minstens 4 procentpunten blijft. Na een herstart begint de wachttijd zodra alle batterij-SOC’s opnieuw geldig ontvangen zijn. Een daling onder de grens wist de waarschuwing en begint bij een nieuwe afwijking een nieuwe wachttijd. Ontbrekende of meer dan 10 minuten oude SOC geeft status onbekend; na inputherstel begint de wachttijd opnieuw. Een opnieuw ontvangen identieke SOC blijft actuele input. Een SOC-onbalans bewijst geen hardwaredefect.": "La supervisión SOC utiliza la diferencia y el tiempo configurados, incluso con baterías paradas, Battery Save, distribución optimizada y control EMS desactivado. La diferencia no necesita seguir aumentando: con 4 puntos y 60 minutos, se genera un aviso si la diferencia permanece continuamente en al menos 4 puntos. Tras un reinicio, el tiempo comienza cuando se han recibido todos los SOC como datos válidos. Bajar del umbral elimina el aviso; una nueva desviación inicia un nuevo plazo. Un SOC ausente o de más de 10 minutos da estado desconocido; el tiempo se reinicia al recuperar los datos. Un SOC idéntico recibido de nuevo es actual. Un desequilibrio SOC no demuestra un fallo de hardware."
   },
   "phrases": {
     "Voor laadpalen zoals Smappee. HomeFlux stuurt stop, smart of standard. Omdat zo geen deelstroom kan worden opgelegd, stopt HomeFlux de lader wanneer Peak Guard het gevraagde vermogen moet begrenzen.": "Para cargadores como Smappee, HomeFlux envía parada, inteligente o estándar. Debido a que esta interfaz no puede ordenar una corriente parcial, HomeFlux detiene el cargador cuando Peak Guard necesita limitar la potencia solicitada.",
@@ -6844,7 +6848,8 @@
     "De mediaan van de laagste dagelijkse SoC is {0}%, terwijl de harde veiligheidsvloer {1}% is. Een lagere spaargrens kan meer opgeslagen energie benutten; harde SoC- en piekreserves blijven beschermd.": "La mediana del SoC mínimo diario es {0}%, con un límite estricto de seguridad de {1}%. Un umbral de ahorro menor puede aprovechar más energía almacenada; se mantienen las reservas de SoC y de picos.",
     "The median daily minimum SoC is {0}%, while the hard safety floor is {1}%. A lower save floor can use more stored energy; hard SoC and peak reserves remain protected.": "La mediana del SoC mínimo diario es {0}%, con un límite estricto de seguridad de {1}%. Un umbral de ahorro menor puede aprovechar más energía almacenada; se mantienen las reservas de SoC y de picos.",
     "PV-opvang wacht op batterij-SoC {0}%": "Aprovechamiento solar esperando SoC de batería {0}%",
-    "Permanente sturing uit · {0}": "Control permanente desactivado · {0}"
+    "Permanente sturing uit · {0}": "Control permanente desactivado · {0}",
+    "SOC-onbalans: de spreiding bedraagt {0} procentpunten en blijft minstens {1} procentpunten gedurende {2} minuten. B{3} {4}%, B{5} {6}%. Controleer de SOC-inputs en batterijwerking; dit is geen vaststelling van een hardwaredefect.": "Desequilibrio SOC: la diferencia es de {0} puntos y permanece en al menos {1} puntos durante {2} minutos. B{3} {4}%, B{5} {6}%. Compruebe los datos SOC y el funcionamiento de las baterías; esto no demuestra un fallo de hardware."
   },
   "Na een herstart van de app begint de meetbuffer opnieuw; de oorspronkelijke 48-uurs eindtijd blijft behouden.": "Después de reiniciar una app, el búfer de medición comienza de nuevo; el tiempo de final original de 48 horas permanece invariable.",
   "Aantal dagen": "Número de días",

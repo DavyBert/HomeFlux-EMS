@@ -161,7 +161,7 @@
       const labels = {
         input: ['alertInput', 'Warning: grid measurement missing or outdated'],
         safety_soc: ['alertSafetySoc', 'Warning: battery safety reserve is being restored'],
-        balance: ['alertBalance', 'Warning: battery imbalance is worsening'],
+        balance: ['alertBalance', 'Warning: SOC imbalance between batteries'],
       };
       const label = labels[alert?.id];
       return label ? tr(Homey, `widget.status.${label[0]}`, label[1]) : '';
@@ -972,6 +972,29 @@
       root.appendChild(item);
     }
 
+    function inputWarningMessage(warning, Homey) {
+      const key = 'widget.status.inputWarnings.' + warning.key;
+      let message = tr(Homey, key, tr(Homey, 'widget.status.inputWarnings.generic', 'Input updates are missing — check the Flow.'));
+      for (const [name, value] of Object.entries(warning.params || {})) message = message.replaceAll('{' + name + '}', String(value));
+      return message;
+    }
+
+    // Both widget presentations use the same warning sources and translations.
+    // Only received /status data is read; no requests or monitoring run here.
+    function widgetDiagnosticMessages(status, settings, Homey) {
+      const messages = [];
+      const add = value => { const text = String(value || '').trim(); if (text && !messages.includes(text)) messages.push(text); };
+      if (enabled(settings, 'showCriticalAlerts')) add(criticalAlertText(status.criticalAlert, Homey));
+      add(status.warningText);
+      for (const warning of status.inputWarnings || []) {
+        if (warning.id === 'grid' && status.criticalAlert?.id === 'input' && enabled(settings, 'showCriticalAlerts')) continue;
+        add(inputWarningMessage(warning, Homey));
+      }
+      const phase = renderPhaseReceptionWarning(status, Homey);
+      if (phase) add(Array.from(phase.children, child => child.textContent).join(' · '));
+      return messages;
+    }
+
     function renderInputWarnings(warnings, Homey, expanded = false) {
       if (!Array.isArray(warnings) || !warnings.length) return null;
       const root = document.createElement('div');
@@ -980,10 +1003,7 @@
       let details = null;
       warnings.forEach((warning, index) => {
         const line = document.createElement('div'); line.className = 'input-warning';
-        const key = 'widget.status.inputWarnings.' + warning.key;
-        let message = tr(Homey, key, tr(Homey, 'widget.status.inputWarnings.generic', 'Input updates are missing — check the Flow.'));
-        for (const [name, value] of Object.entries(warning.params || {})) message = message.replaceAll('{' + name + '}', String(value));
-        line.textContent = '⚠ ' + message;
+        line.textContent = '⚠ ' + inputWarningMessage(warning, Homey);
         if (index < 3) root.appendChild(line);
         else {
           if (!details) {
@@ -1617,6 +1637,10 @@
       let sentVisualPlanRevision=null;
       function sendVisual(type, data = {}) {
         if (!visualLook || !visualView.contentWindow) return;
+        if (type === 'homeflux.visual.status' && data.status) {
+          data = { ...data, status: { ...data.status,
+            diagnosticMessages: widgetDiagnosticMessages(data.status, settings, Homey) } };
+        }
         if(type==='homeflux.visual.status'&&data.status?.visualSocPlan){
           const plan=data.status.visualSocPlan;
           if(sentVisualPlanRevision===plan.revision){data={...data,status:{...data.status}};delete data.status.visualSocPlan;}

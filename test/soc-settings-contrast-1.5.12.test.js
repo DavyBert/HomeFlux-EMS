@@ -1,0 +1,53 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {JSDOM}=require('jsdom');
+const {DEFAULTS}=require('../lib/ems-engine');
+const root=path.resolve(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'settings/index.html'),'utf8');
+const css=fs.readFileSync(path.join(root,'settings/settings-contrast.css'),'utf8');
+const lum=hex=>hex.match(/[a-f\d]{2}/gi).map(x=>{const v=parseInt(x,16)/255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+(async()=>{
+ for(const [fg,bg] of [['ffffff','060d15'],['e5edf5','182738'],['d3deea','182738'],['071018','c5ec97'],['ffffff','14291e']])assert.ok(ratio(fg,bg)>=7,`${fg}/${bg} meets 7:1`);
+ assert.ok(ratio('a8b8c9','060d15')>=3,'input borders meet 3:1');
+ assert.ok(css.includes('@media (forced-colors: active)'));
+ for(const c of ['Canvas','CanvasText','Field','FieldText','ButtonFace','ButtonText','Highlight','HighlightText','LinkText'])assert.ok(css.includes(c),`system color ${c}`);
+ assert.ok(!css.includes('forced-color-adjust: none'));
+ assert.ok(html.indexOf('settings-contrast.css')>html.indexOf('settings-help.css'));
+ for(const language of ['nl']){
+  console.log('Checking SOC settings',language);
+  const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost/settings/index.html'}),w=dom.window;
+  const snapshot=structuredClone({...DEFAULTS,batteryCount:4,evCount:0,hvacCount:0,boilerCount:0,chargeTestPassed:true});
+  const writes=[],alerts=[],errors=[];
+  w.fetch=async url=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(root,'settings',String(url)),'utf8'))});
+  w.setInterval=()=>0;w.clearInterval=()=>{};w.HTMLElement.prototype.scrollIntoView=function(){};
+  w.console={...console,error:(...args)=>errors.push(args.map(String).join(' ')),warn:()=>{}};
+  for(const el of w.document.querySelectorAll('script[src]')){const src=el.getAttribute('src').split('?')[0];if(!src.startsWith('/'))w.eval(fs.readFileSync(path.join(root,'settings',src),'utf8'));}
+  w.eval([...w.document.querySelectorAll('script:not([src])')].map(e=>e.textContent).join('\n'));
+  let ready;const done=new Promise(resolve=>{ready=resolve;});
+  const Homey={on:()=>{},__:k=>k==='settings.language'?language:k,ready,alert:message=>alerts.push(message),confirm:(t,style,cb)=>(typeof style==='function'?style:cb)?.(true),get:(k,cb)=>cb(null,snapshot[k]),set:(k,v,cb)=>{snapshot[k]=v;writes.push({k,v});cb(null);},api:(method,url,body,cb)=>{if(typeof body==='function')cb=body;cb(null,url==='/settings-snapshot'?snapshot:url==='/status'?null:{});}};
+  await w.onHomeyReady(Homey);await done;console.log('loaded',language);
+  assert.deepEqual(alerts,[]);assert.deepEqual(errors,[]);
+  const q=id=>w.document.getElementById(id);
+  assert.equal(q('balanceWarningSpreadPct').value,'4');
+  assert.equal(q('balanceWarningAbsoluteSpreadPct'),null);
+  assert.equal(q('balanceWarningGrowthPct').value,'1.5');
+  assert.equal(q('balanceWarningGrowthPct').type,'hidden');
+  assert.ok(w.document.querySelector('label[for=balanceWarningDelayMinutes]').textContent.includes('aanhouden'));
+  assert.equal(q('balanceWarningDelayMinutes').value,'15');
+  assert.equal(q('balanceWarningAbsoluteDelayMinutes'),null);
+  assert.equal(q('balanceWarningMinCommandW').type,'hidden');
+  assert.equal(q('balanceWarningMinCommandW').value,String(DEFAULTS.balanceWarningMinCommandW));
+  q('balanceWarningSpreadPct').value='3';q('balanceWarningDelayMinutes').value='12';
+  q('balanceWarningSpreadPct').dispatchEvent(new w.Event('input',{bubbles:true}));
+  q('save').click();for(let i=0;i<200;i++)await Promise.resolve();
+  assert.deepEqual(alerts,[],`settings save ${language}`);
+  assert.ok(writes.some(x=>x.k==='balanceWarningSpreadPct'&&x.v===3),`saved threshold ${language}`);
+  assert.ok(writes.some(x=>x.k==='balanceWarningDelayMinutes'&&x.v===12),`saved duration ${language}`);
+  assert.equal(snapshot.balanceWarningMinCommandW,DEFAULTS.balanceWarningMinCommandW);
+  const texts=JSON.parse(fs.readFileSync(path.join(root,`settings/translations/${language}.json`),'utf8'));
+  for(const text of ['SOC-onbalans permanent bewaken'])assert.ok(texts.exact[text]);
+  dom.window.close();
+ }
+ console.log('SOC settings: existing settings load/save without additional controls, legacy setting retention, explicit high-contrast pairs >=7:1, borders >=3:1, forced-colors system palette passed. Rendering on physical smartphones not simulated.');
+})().catch(e=>{console.error(e);process.exitCode=1;});

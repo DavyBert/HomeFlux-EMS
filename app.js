@@ -133,6 +133,13 @@ class HomeFluxEmsApp extends Homey.App {
     this.balanceMonitor = {
       baselineSpread: null,
       worseningSince: null,
+      relativeActive: false,
+      incidentLatched: false,
+      inputInterrupted: false,
+      status: 'unknown',
+      statusReason: 'awaiting_soc',
+      lastEvaluatedAt: null,
+      configuration: '',
       warningActive: false,
       warningText: '',
       lastWarningAt: 0,
@@ -3796,6 +3803,7 @@ class HomeFluxEmsApp extends Homey.App {
   runContextHeartbeat() {
     const now = Date.now();
     const settings = this.getSettings();
+    this.updateBalanceHealth(null, settings);
     injection.tick(this,settings,now,false);
     this.runSlowHeartbeatHousekeeping(now, settings);
     const activated = this.checkNightPlanningFallback(now);
@@ -7062,15 +7070,8 @@ class HomeFluxEmsApp extends Homey.App {
 
     this.configuredFlowCards.getActionCard('set_battery_soc').registerRunListener(async args => {
       const index = Math.max(1, Math.min(8, Number(args.battery))) - 1;
-      const value = Number(args.soc);
-      if (!Number.isFinite(value)) return false;
-      const normalized = Math.max(0, Math.min(100, value));
-      const changed = this.hasNumericInputChanged(
-        this.state.batterySoc[index], normalized, Boolean(this.inputSeen.batterySoc[index]), 0.01,
-      );
-      this.state.batterySoc[index] = normalized;
-      this.inputSeen.batterySoc[index] = true;
-      this.inputUpdatedAt.batterySoc[index] = Date.now();
+      const changed = this.updateBatterySocInput(index, args.soc);
+      if (changed === null) return false;
       this.recordAutoTuneDailyMinimumSoc();
       if (!changed) return true;
       this.invalidatePlanningCache();
@@ -10097,80 +10098,127 @@ class HomeFluxEmsApp extends Homey.App {
     };
   }
 
+  updateBatterySocInput(index, value, now = Date.now()) {
+    const parsed = parseFiniteInputNumber(value);
+    if (!Number.isInteger(index) || index < 0 || index >= 8 || parsed === null) return null;
+    const normalized = Math.max(0, Math.min(100, parsed));
+    const changed = this.hasNumericInputChanged(
+      this.state.batterySoc[index], normalized, Boolean(this.inputSeen.batterySoc[index]), 0.01,
+    );
+    const previousAt = this.inputUpdatedAt.batterySoc[index];
+    // Remember a receipt gap even if fresh data arrives before the next minute
+    // check. This is bookkeeping only; identical inputs never request EMS work.
+    if (this.balanceMonitor && index < this.getBatteryCount(this.settingsCache || DEFAULTS)
+      && this.inputSeen.batterySoc[index]
+      && (!(previousAt > 0) || previousAt > now || now - previousAt > 10 * 60000)) {
+      this.balanceMonitor.inputInterrupted = true;
+    }
+    this.state.batterySoc[index] = normalized;
+    this.inputSeen.batterySoc[index] = true;
+    this.inputUpdatedAt.batterySoc[index] = now;
+    return changed;
+  }
+
+  applyBalanceWarning(result) {
+    if (!result) return;
+    result.warningText = this.balanceMonitor?.warningText || '';
+    const suffix = ' · WAARSCHUWING Battery Balance';
+    result.statusText = String(result.statusText || '').split(suffix).join('');
+    if (result.warningText) result.statusText += suffix;
+  }
+
   updateBalanceHealth(result, settings) {
     const now = Date.now();
     const monitor = this.balanceMonitor;
+    if (!monitor) return ''; // Monitoring starts after onInit creates its runtime.
     const count = this.getBatteryCount(settings);
-    if (count === 0) {
-      monitor.baselineSpread = null;
-      monitor.worseningSince = null;
-      monitor.warningActive = false;
-      monitor.warningText = '';
-      return '';
-    }
-    const values = Array.from({ length: count }, (_, index) => {
-      if (!this.inputSeen.batterySoc[index]) return null;
-      const value = Number(this.state.batterySoc[index]);
-      return Number.isFinite(value) ? value : null;
-    });
-    const valid = values.length === count && values.every(value => value !== null);
-    const active = Boolean(settings.balanceEnabled)
-      && Boolean(settings.balanceWarningEnabled)
-      && result.inputReady
-      && result.controlEnabled
-      && Math.abs(result.outputTotalCommandW || 0) >= Math.max(0, Number(settings.balanceWarningMinCommandW) || 0);
-
-    if (!valid || !active) {
-      monitor.baselineSpread = null;
-      monitor.worseningSince = null;
-      monitor.warningActive = false;
-      monitor.warningText = '';
-      return '';
-    }
-
-    const minSoc = Math.min(...values);
-    const maxSoc = Math.max(...values);
-    const lowIndex = values.indexOf(minSoc);
-    const highIndex = values.indexOf(maxSoc);
-    const spread = Math.round((maxSoc - minSoc) * 10) / 10;
-    const growthLimit = Math.max(0.1, Number(settings.balanceWarningGrowthPct) || 1.5);
+    const enabled = Boolean(settings.balanceWarningEnabled);
     const spreadLimit = Math.max(0.1, Number(settings.balanceWarningSpreadPct) || 4);
     const delayMs = Math.max(1, Number(settings.balanceWarningDelayMinutes) || 15) * 60000;
-
-    if (monitor.baselineSpread === null || spread < monitor.baselineSpread) {
-      monitor.baselineSpread = spread;
+    const configuration = [enabled, count, spreadLimit, delayMs].join('|');
+    const configurationChanged = monitor.configuration !== configuration;
+    // Shared by the slow context and existing heartbeat: at most one evaluation
+    // per minute. Only a changed monitoring configuration needs immediate work.
+    if (!configurationChanged && monitor.lastEvaluatedAt !== null
+      && now >= monitor.lastEvaluatedAt && now - monitor.lastEvaluatedAt < 60000) return monitor.warningText;
+    const previousSignature = [monitor.status, monitor.statusReason, monitor.warningText].join('|');
+    const previousAlarm = monitor.warningActive;
+    const resetObservation = (resetBaseline = true) => {
+      if (resetBaseline) monitor.baselineSpread = null;
       monitor.worseningSince = null;
-      monitor.warningActive = false;
-      monitor.warningText = '';
-      return '';
-    }
+      monitor.relativeActive = false;
+    };
+    if (configurationChanged) resetObservation();
+    else if (monitor.inputInterrupted
+      || (monitor.lastEvaluatedAt !== null && now < monitor.lastEvaluatedAt)) resetObservation(!monitor.incidentLatched);
+    if (configurationChanged) monitor.incidentLatched = false;
+    monitor.inputInterrupted = false;
+    monitor.configuration = configuration;
+    monitor.lastEvaluatedAt = now;
+    monitor.warningActive = false;
+    monitor.warningText = '';
+    monitor.spread = null;
 
-    if (spread >= spreadLimit && spread >= monitor.baselineSpread + growthLimit) {
-      if (!monitor.worseningSince) monitor.worseningSince = now;
-      if ((now - monitor.worseningSince) >= delayMs) {
+    const values = Array.from({ length: count }, (_, index) => {
+      const value = this.state.batterySoc[index];
+      const at = this.inputUpdatedAt.batterySoc[index];
+      return this.inputSeen.batterySoc[index] && typeof value === 'number'
+        && Number.isFinite(value) && value >= 0 && value <= 100
+        && at > 0 && at <= now && now - at <= 10 * 60000 ? value : null;
+    });
+    if (!enabled || count < 2 || values.some(value => value === null)) {
+      resetObservation(!enabled || count < 2 || !monitor.incidentLatched);
+      monitor.status = enabled ? 'unknown' : 'disabled';
+      monitor.statusReason = !enabled ? 'disabled' : count < 2 ? 'insufficient_batteries' : 'soc_missing_or_stale';
+      if (!enabled || count < 2) monitor.incidentLatched = false;
+      // Unknown is not recovery. Keep the incident latch, but require a fresh
+      // observation period after data returns; stale data can never fire a Flow.
+    } else {
+      const minSoc = Math.min(...values), maxSoc = Math.max(...values);
+      const spread = Math.round((maxSoc - minSoc) * 10) / 10;
+      monitor.spread = spread;
+      // Keep the reference solely for the existing Flow token. A pre-existing
+      // deviation after startup must not require a further SOC deterioration.
+      if (monitor.baselineSpread === null || spread < monitor.baselineSpread) monitor.baselineSpread = spread;
+      const imbalance = spread >= spreadLimit;
+      if (imbalance) {
+        if (monitor.worseningSince === null) monitor.worseningSince = now;
+        monitor.relativeActive = now - monitor.worseningSince >= delayMs;
+      } else {
+        monitor.worseningSince = null;
+        monitor.relativeActive = false;
+      }
+      monitor.warningActive = monitor.relativeActive;
+      monitor.status = monitor.warningActive ? 'warning' : imbalance ? 'pending' : 'healthy';
+      monitor.statusReason = monitor.relativeActive ? 'spread' : imbalance ? 'observing' : 'within_thresholds';
+      if (monitor.warningActive) {
         const baseline = Math.round(monitor.baselineSpread * 10) / 10;
-        const message = `Battery Balance wordt slechter: SoC-spreiding steeg van ${baseline}% naar ${spread}% (B${lowIndex + 1} ${minSoc}%, B${highIndex + 1} ${maxSoc}%). Controleer of iedere batterij-SoC aan dezelfde Battery X Command gekoppeld is.`;
+        const lowIndex = values.indexOf(minSoc), highIndex = values.indexOf(maxSoc);
+        const message = `SOC-onbalans: de spreiding bedraagt ${spread} procentpunten en blijft minstens ${spreadLimit} procentpunten gedurende ${Math.round(delayMs / 60000)} minuten. B${lowIndex + 1} ${minSoc}%, B${highIndex + 1} ${maxSoc}%. Controleer de SOC-inputs en batterijwerking; dit is geen vaststelling van een hardwaredefect.`;
         monitor.warningText = message;
-        if (!monitor.warningActive) {
-          monitor.warningActive = true;
+        if (!monitor.incidentLatched) {
+          monitor.incidentLatched = true;
           monitor.lastWarningAt = now;
           this.balanceWarningTrigger.trigger(this.localizeDisplayTokens({
-            message,
-            spread,
-            baseline_spread: baseline,
-            lowest_battery: lowIndex + 1,
-            highest_battery: highIndex + 1,
+            message, spread, baseline_spread: baseline,
+            lowest_battery: lowIndex + 1, highest_battery: highIndex + 1,
           })).catch(err => this.error('Battery Balance warning trigger failed', err));
         }
-        return message;
+      } else if (!imbalance) {
+        monitor.incidentLatched = false;
       }
-    } else {
-      monitor.worseningSince = null;
-      monitor.warningActive = false;
-      monitor.warningText = '';
     }
-
-    return monitor.warningText || '';
+    this.applyBalanceWarning(result);
+    this.applyBalanceWarning(this.latestResult);
+    // Publish diagnostics only on visible transitions, never by requesting an
+    // EMS calculation. Device sync itself skips unchanged capabilities.
+    if (previousSignature !== [monitor.status, monitor.statusReason, monitor.warningText].join('|') && this.latestResult) {
+      this.queueStatusUpdate(this.latestResult);
+    }
+    if (previousAlarm !== monitor.warningActive) {
+      this.syncEmsDevices().catch(err => this.error('SOC balance alarm sync failed', err));
+    }
+    return monitor.warningText;
   }
 
   getAverageBatterySoc(settings = this.getSettings()) {
@@ -15971,7 +16019,7 @@ class HomeFluxEmsApp extends Homey.App {
       phaseGuard.apply(this,result,storedSettings,now);
 
       const previous = this.latestResult || {};
-      result.warningText = String(previous.warningText || this.balanceMonitor?.warningText || '');
+      result.warningText = String(this.balanceMonitor?.warningText || '');
       if (result.warningText && !String(result.statusText || '').includes('WAARSCHUWING Battery Balance')) {
         result.statusText = `${result.statusText} · WAARSCHUWING Battery Balance`;
       }
@@ -16021,6 +16069,7 @@ class HomeFluxEmsApp extends Homey.App {
     try {
       const now = Date.now();
       const storedSettings = this.getSettings();
+      this.updateBalanceHealth(null, storedSettings);
       injection.tick(this,storedSettings,now,true);
       this.ensureForecastDayCurrent(now);
       const pvDeltaW = this.getRecentPvDelta(now);
@@ -16059,7 +16108,7 @@ class HomeFluxEmsApp extends Homey.App {
       this.cacheEvBatteryCoordination(rawCandidateTotalW, result, now);
       phaseGuard.apply(this,result,storedSettings,now);
 
-      result.warningText = this.updateBalanceHealth(result, settings);
+      result.warningText = this.balanceMonitor?.warningText || '';
       if (result.warningText) result.statusText = `${result.statusText} · WAARSCHUWING Battery Balance`;
       // Fixed-price diagnostics are prepared at their original slow-context
       // position, preserving the App object's initialization/property order.
@@ -17312,7 +17361,15 @@ class HomeFluxEmsApp extends Homey.App {
       const switchAt = this.getSplitNextModeSwitchAt(index, config);
       return switchAt > statusNow ? Math.max(1, Math.ceil((switchAt - statusNow) / 1000)) : 0;
     });
-    preview.warningText = this.latestResult?.warningText || '';
+    this.applyBalanceWarning(preview);
+    preview.balanceHealth = {
+      status: this.balanceMonitor?.status || 'unknown',
+      reason: this.balanceMonitor?.statusReason || 'awaiting_soc',
+      spread: this.balanceMonitor?.spread ?? null,
+      relativeActive: Boolean(this.balanceMonitor?.relativeActive),
+      warningActive: Boolean(this.balanceMonitor?.warningActive),
+      evaluatedAt: this.balanceMonitor?.lastEvaluatedAt,
+    };
     if (pauseInfo.active) {
       preview.batteryCommandPauseActive = true;
       preview.batteryCommandPauseStart = pauseInfo.start;
@@ -17346,8 +17403,7 @@ class HomeFluxEmsApp extends Homey.App {
       ? budget : null;
     preview.wafPresentation = this.planningCache?.wafPresentation || null;
     preview.wafAppearance = this.wafPreferences || wafPresentation.defaults;
-    // Select existing conditions only; do not infer communications failures
-    // from old SoC (SoC intentionally has no freshness expiry in HomeFlux).
+    // SOC freshness is diagnostic only; it never changes control readiness.
     preview.criticalAlert = !readiness.ready
       ? { id: 'input', detail: (readiness.missing || []).join(', ') }
       : preview.safetySocRecoveryActive
@@ -17801,10 +17857,8 @@ class HomeFluxEmsApp extends Homey.App {
     }
     if (Array.isArray(body.batterySoc)) {
       body.batterySoc.slice(0, 8).forEach((value, index) => {
-        if (!Number.isFinite(Number(value))) return;
-        this.state.batterySoc[index] = Math.max(0, Math.min(100, Number(value)));
-        this.inputSeen.batterySoc[index] = true;
-        this.inputUpdatedAt.batterySoc[index] = Date.now();
+        const changed = this.updateBatterySocInput(index, value);
+        if (changed !== true) return;
         fastInputChanged = true;
         contextInputChanged = true;
         planningInputChanged = true;

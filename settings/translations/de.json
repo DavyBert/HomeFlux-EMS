@@ -5941,7 +5941,11 @@
     "WAF-waarde groot weergeven": "WAF-Wert groß anzeigen",
     "Tijdnotatie tijdlijn": "Zeitformat der Zeitleiste",
     "24 uur (0h, 6h, 12h, 18h)": "24 Stunden (0h, 6h, 12h, 18h)",
-    "AM/PM (12AM, 6AM, 12PM, 6PM)": "AM/PM (12AM, 6AM, 12PM, 6PM)"
+    "AM/PM (12AM, 6AM, 12PM, 6PM)": "AM/PM (12AM, 6AM, 12PM, 6PM)",
+    "SOC-onbalans permanent bewaken": "SOC-Ungleichgewicht dauerhaft überwachen",
+    "SOC-afwijking moet aanhouden (min)": "SOC-Abweichung muss anhalten (Min.)",
+    "SOC-verschil voor waarschuwing (procentpunten)": "SOC-Unterschied für Warnung (Prozentpunkte)",
+    "De SOC-bewaking gebruikt het ingestelde SOC-verschil en de ingestelde wachttijd, ook bij stilstaande batterijen, Battery Save, geoptimaliseerde batterijverdeling en uitgeschakelde EMS-sturing. Het verschil hoeft niet verder toe te nemen: bij een grens van 4 procentpunten en 60 minuten volgt de waarschuwing als de spreiding onafgebroken minstens 4 procentpunten blijft. Na een herstart begint de wachttijd zodra alle batterij-SOC’s opnieuw geldig ontvangen zijn. Een daling onder de grens wist de waarschuwing en begint bij een nieuwe afwijking een nieuwe wachttijd. Ontbrekende of meer dan 10 minuten oude SOC geeft status onbekend; na inputherstel begint de wachttijd opnieuw. Een opnieuw ontvangen identieke SOC blijft actuele input. Een SOC-onbalans bewijst geen hardwaredefect.": "Die SOC-Überwachung verwendet den eingestellten Unterschied und die Wartezeit, auch bei stillstehenden Batterien, Battery Save, optimierter Verteilung und ausgeschalteter EMS-Steuerung. Der Unterschied muss nicht weiter zunehmen: Bei 4 Prozentpunkten und 60 Minuten erfolgt eine Warnung, wenn die Spreizung durchgehend mindestens 4 Prozentpunkte beträgt. Nach einem Neustart beginnt die Wartezeit, sobald alle Batterie-SOC-Werte wieder gültig empfangen wurden. Unterhalb des Grenzwerts endet die Warnung; eine neue Abweichung startet eine neue Wartezeit. Fehlende oder mehr als 10 Minuten alte SOC-Daten ergeben den Status unbekannt; nach Wiederherstellung beginnt die Wartezeit erneut. Ein erneut empfangener identischer SOC ist aktuell. Ein SOC-Ungleichgewicht beweist keinen Hardwaredefekt."
   },
   "phrases": {
     "Voor laadpalen zoals Smappee. HomeFlux stuurt stop, smart of standard. Omdat zo geen deelstroom kan worden opgelegd, stopt HomeFlux de lader wanneer Peak Guard het gevraagde vermogen moet begrenzen.": "Für Ladegeräte wie Smappee sendet HomeFlux Stop, Smart oder Standard. Da diese Schnittstelle keinen Teilstrom steuern kann, stoppt HomeFlux das Ladegerät, wenn Peak Guard die angeforderte Leistung begrenzen muss.",
@@ -6844,7 +6848,8 @@
     "De mediaan van de laagste dagelijkse SoC is {0}%, terwijl de harde veiligheidsvloer {1}% is. Een lagere spaargrens kan meer opgeslagen energie benutten; harde SoC- en piekreserves blijven beschermd.": "Der Median des täglichen Mindest-SoC beträgt {0}%, die feste Sicherheitsgrenze {1}%. Eine niedrigere Spargrenze kann mehr gespeicherte Energie nutzen; feste SoC- und Spitzenlastreserven bleiben geschützt.",
     "The median daily minimum SoC is {0}%, while the hard safety floor is {1}%. A lower save floor can use more stored energy; hard SoC and peak reserves remain protected.": "Der Median des täglichen Mindest-SoC beträgt {0}%, die feste Sicherheitsgrenze {1}%. Eine niedrigere Spargrenze kann mehr gespeicherte Energie nutzen; feste SoC- und Spitzenlastreserven bleiben geschützt.",
     "PV-opvang wacht op batterij-SoC {0}%": "PV-Nutzung wartet auf Batterie-SoC {0}%",
-    "Permanente sturing uit · {0}": "Permanente Steuerung aus · {0}"
+    "Permanente sturing uit · {0}": "Permanente Steuerung aus · {0}",
+    "SOC-onbalans: de spreiding bedraagt {0} procentpunten en blijft minstens {1} procentpunten gedurende {2} minuten. B{3} {4}%, B{5} {6}%. Controleer de SOC-inputs en batterijwerking; dit is geen vaststelling van een hardwaredefect.": "SOC-Ungleichgewicht: Die Spreizung beträgt {0} Prozentpunkte und bleibt mindestens {1} Prozentpunkte für {2} Minuten. B{3} {4}%, B{5} {6}%. Prüfen Sie die SOC-Eingaben und den Batteriebetrieb; dies ist keine Feststellung eines Hardwaredefekts."
   },
   "Na een herstart van de app begint de meetbuffer opnieuw; de oorspronkelijke 48-uurs eindtijd blijft behouden.": "Nach einem App-Neustart startet der Messpuffer erneut; die ursprüngliche Endzeit von 48 Stunden bleibt unverändert.",
   "Aantal dagen": "Anzahl der Tage",

@@ -549,6 +549,11 @@ main.wrap{width:min(100%,466px)}
 .chart-scale-badges [data-chart-scale="pv"]{color:#ffd16b}
 .chart-scale-badges [data-chart-scale="house"]{color:#66dfff}
 .chart-scale-badges [data-chart-scale="battery"]{color:#6aefbf}
+.live-diagnostics { margin: 10px 0; padding: 12px 14px; border: 2px solid #efb76d; border-radius: 14px; background: #241b10; color: #ffdfac; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.live-diagnostics[hidden] { display: none !important; }
+.live-diagnostic + .live-diagnostic { margin-top: 6px; }
+.visual-light-cards .live-diagnostics { background: #fff5df; color: #512b00; border-color: #805014; }
+@media (forced-colors: active) { .live-diagnostics { background: Canvas; color: CanvasText; border-color: CanvasText; } }
 </style>
 </head>
 <body>
@@ -566,6 +571,7 @@ main.wrap{width:min(100%,466px)}
  </details>
  <article class="widget" aria-label="HomeFlux EMS Command Center demo">
   <section class="panel hero" id="hero"><div class="hero-fold-title" role="button" tabindex="0" aria-expanded="true"><span class="hero-fold-main">HUIDIGE EMS-BESLISSING <span class="live-clock" id="simClock">11:45</span></span><span class="hero-external-ems" id="heroExternalEms" hidden>Externe EMS</span><span class="hero-fold-decision" id="heroFoldDecision">Batterij sparen</span></div><div class="hero-body"><div style="flex:1;min-width:0"><h2 id="decision">Batterij sparen</h2><p id="reason">De batterijreserve blijft beschikbaar voor de avondpiek.</p></div><div class="hero-symbol" id="heroSymbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="17" rx="2"/><path d="M10 2h4M13.5 9l-3 4.5H14l-3.5 4.5"/></svg></div></div><div class="hero-bottom"><span class="micro-dot"></span><span id="heroAction">Regeling actief · batterijsturing bewaakt</span></div></section>
+  <div class="live-diagnostics" id="liveDiagnostics" role="status" aria-live="polite" hidden></div>
   <section class="panel panel-pad cluster-section metrics-section" id="metricsSection">
    <div class="section-top"><div class="section-head"><span class="cluster-symbol">◈</span><h2>Kernwaarden</h2></div><span class="section-meta">ACCU · TARIEF · WAF</span></div>
   <div class="metrics" id="metricsGrid"><div class="metric"><div class="metric-head"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="5" y="5" width="14" height="17" rx="2"/><path d="M10 2h4m-2 6v11"/></svg> Batterij</div><strong id="socValue">96,8%</strong><small id="socSub">Doel 95%</small><div class="metric-bottom"><div class="metric-fill" id="socFill"></div></div></div><div class="metric tariff-card" id="tariffMetric"><div class="metric-head"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 4 16 4 16 0V5M4 11v6c0 4 16 4 16 0v-6"/></svg> Tarief</div><strong id="tariffValue">Dal</strong><small id="priceValue">€ 0,38/kWh</small><div class="metric-bottom"><div class="metric-fill" id="tariffFill"></div></div></div><div class="metric blue" id="wafMetric"><div class="metric-head"><svg class="metric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M19 4c-10 0-15 3-15 11 0 3 2 5 5 5 9 0 11-10 10-16ZM6 19c3-5 5-7 10-9"/></svg> <span id="wafModeTitle">WAF</span></div><strong id="wafValue">Goed</strong><small id="wafSub">+4,8 kWh reserve</small><div class="metric-bottom"><div class="metric-fill" id="wafFill" style="width:100%;background:#39779b"></div></div></div></div>
@@ -3284,6 +3290,7 @@ function syncNextTariffRow(status, refreshTariffClass=false){
 }
 
 function updateLiveLabels(status){
+ renderLiveDiagnostics(status);
  updateTariffBrand(status);
  updateChargingTariffColors(status);
  const delegated = status?.hybridEms?.delegated === true && status?.hybridEms?.takeover !== true;
@@ -3392,6 +3399,20 @@ function calculateLiveViews(){
  liveCalculationAt=now;
  liveCalculationInvalidated=false;
  return true;
+}
+
+function renderLiveDiagnostics(status){
+ const root=$('liveDiagnostics');
+ if(!root)return;
+ // The host reuses the classic widget's warning formatters. Render every
+ // received message even when the hero is collapsed or its reason is hidden.
+ const messages=Array.isArray(status?.diagnosticMessages)?status.diagnosticMessages.filter(text=>typeof text==='string'&&text.trim()):[];
+ const signature=JSON.stringify(messages);
+ if(root.dataset.signature===signature)return;
+ root.dataset.signature=signature;
+ root.replaceChildren();
+ for(const text of messages){const line=document.createElement('div');line.className='live-diagnostic';line.textContent='⚠ '+text;root.appendChild(line);}
+ root.hidden=messages.length===0;
 }
 
 function updateLiveStatus(status, history){

@@ -1019,8 +1019,9 @@ h3 { margin-bottom:6px; font-size:17px; }
 @media(max-width:620px){.vw-brightness-grid,.vw-section-color-grid,.vw-global-colors{grid-template-columns:1fr}.vw-row-title{min-width:100px}.vw-row-moves{margin-left:auto}.vw-check{font-size:11px}}
 </style>
 <link rel="stylesheet" href="settings-help.css"/>
+<link rel="stylesheet" href="settings-contrast.css?rev=1.5.12-all-settings"/>
 </head>
-<body>
+<body class="hf-settings-contrast">
 <header class="homey-header">
 <h1 class="homey-title" data-i18n="settings.title">HomeFlux EMS</h1>
 <p class="homey-subtitle" data-i18n="settings.subtitle">Jouw energie, anders geregeld</p>
@@ -1328,14 +1329,15 @@ h3 { margin-bottom:6px; font-size:17px; }
 <div class="homey-form-group"><label class="homey-form-label" for="balanceDeadbandPct">Balance deadband (%)</label><input class="homey-form-input" id="balanceDeadbandPct" max="10" min="0" step="0.5" type="number"/></div>
 <div class="homey-form-group"><label class="homey-form-label" for="balanceStrength">Balance correctie (0–0,5)</label><input class="homey-form-input" id="balanceStrength" max="0.5" min="0" step="0.05" type="number"/></div>
 </div>
-<label class="homey-form-checkbox"><input id="balanceWarningEnabled" type="checkbox"/> <span>Waarschuwen als Battery Balance verder uit elkaar loopt</span></label>
+<label class="homey-form-checkbox"><input id="balanceWarningEnabled" type="checkbox"/> <span>SOC-onbalans permanent bewaken</span></label>
 <div class="grid">
-<div class="homey-form-group"><label class="homey-form-label" for="balanceWarningSpreadPct">Waarschuwing vanaf spreiding (%)</label><input class="homey-form-input" id="balanceWarningSpreadPct" max="50" min="0.5" step="0.5" type="number"/></div>
-<div class="homey-form-group"><label class="homey-form-label" for="balanceWarningGrowthPct">Minimale verslechtering (%)</label><input class="homey-form-input" id="balanceWarningGrowthPct" max="20" min="0.5" step="0.5" type="number"/></div>
-<div class="homey-form-group"><label class="homey-form-label" for="balanceWarningDelayMinutes">Moet verslechteren gedurende (min)</label><input class="homey-form-input" id="balanceWarningDelayMinutes" max="180" min="1" step="1" type="number"/></div>
-<div class="homey-form-group"><label class="homey-form-label" for="balanceWarningMinCommandW">Alleen bewaken vanaf totaalcommando (W)</label><input class="homey-form-input" id="balanceWarningMinCommandW" max="50000" min="0" step="50" type="number"/></div>
+<div class="homey-form-group"><label class="homey-form-label" for="balanceWarningSpreadPct">SOC-verschil voor waarschuwing (procentpunten)</label><input class="homey-form-input" id="balanceWarningSpreadPct" max="50" min="0.5" step="0.5" type="number"/></div>
+<input id="balanceWarningGrowthPct" type="hidden"/>
+<div class="homey-form-group"><label class="homey-form-label" for="balanceWarningDelayMinutes">SOC-afwijking moet aanhouden (min)</label><input class="homey-form-input" id="balanceWarningDelayMinutes" max="180" min="1" step="1" type="number"/></div>
+<input id="balanceWarningMinCommandW" type="hidden"/>
+
 </div>
-<p data-hf-help="" data-hf-help-for="balanceWarningEnabled" class="muted">De waarschuwing kijkt naar de trend: als de SoC-spreiding tijdens actieve balancing duidelijk groter wordt en blijft groeien, controleer dan vooral of SoC batterij 1 ook echt bij Battery 1 Command hoort, enzovoort.</p>
+<p data-hf-help="" data-hf-help-for="balanceWarningEnabled" class="muted">De SOC-bewaking gebruikt het ingestelde SOC-verschil en de ingestelde wachttijd, ook bij stilstaande batterijen, Battery Save, geoptimaliseerde batterijverdeling en uitgeschakelde EMS-sturing. Het verschil hoeft niet verder toe te nemen: bij een grens van 4 procentpunten en 60 minuten volgt de waarschuwing als de spreiding onafgebroken minstens 4 procentpunten blijft. Na een herstart begint de wachttijd zodra alle batterij-SOC’s opnieuw geldig ontvangen zijn. Een daling onder de grens wist de waarschuwing en begint bij een nieuwe afwijking een nieuwe wachttijd. Ontbrekende of meer dan 10 minuten oude SOC geeft status onbekend; na inputherstel begint de wachttijd opnieuw. Een opnieuw ontvangen identieke SOC blijft actuele input. Een SOC-onbalans bewijst geen hardwaredefect.</p>
 </fieldset>
 <fieldset class="homey-form-fieldset">
 <legend class="homey-form-legend">Peak Guard</legend>

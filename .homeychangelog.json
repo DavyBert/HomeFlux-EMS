@@ -1,4 +1,11 @@
 {
+  "1.5.12": {
+    "nl": "Bestaande SOC-bewaking werkt permanent met de ingestelde spreiding en wachttijd, ook bij een al aanwezige constante afwijking na herstart. Verdere verslechtering is niet vereist. De nieuwe widget toont dezelfde foutmeldingen als de klassieke widget. Hoog contrast in alle appinstellingen, inclusief widgetprofielen en vinkjeslabels. Geen nieuwe instellingen.",
+    "en": "Existing SOC monitoring runs continuously with the configured spread and delay, including a constant deviation already present after restart. Further deterioration is not required. The new widget displays the same warnings as the classic widget. High contrast throughout all settings, including widget profiles and checkbox labels. No new settings.",
+    "de": "Die bestehende SOC-Überwachung läuft dauerhaft mit eingestellter Spreizung und Wartezeit, auch bei einer bereits nach Neustart bestehenden konstanten Abweichung. Eine weitere Verschlechterung ist nicht erforderlich. Beide Widgets zeigen dieselben Warnungen. Hoher Kontrast in allen Einstellungen einschließlich Widgetprofilen und Kontrollkästchen. Keine neuen Einstellungen.",
+    "fr": "La surveillance SOC existante fonctionne en permanence avec l’écart et la durée configurés, même pour un écart constant déjà présent après redémarrage. Aucune aggravation supplémentaire n’est requise. Les deux widgets affichent les mêmes avertissements. Contraste élevé dans tous les paramètres, profils de widget et cases à cocher compris. Aucun nouveau paramètre.",
+    "es": "La supervisión SOC existente funciona continuamente con la diferencia y el tiempo configurados, incluso para una desviación constante ya presente tras reiniciar. No se requiere un empeoramiento adicional. Ambos widgets muestran los mismos avisos. Alto contraste en todos los ajustes, incluidos los perfiles del widget y las casillas. Sin nuevos ajustes."
+  },
   "1.5.11": {
     "nl": "De EMS Status-widget herstelt het huisverbruik automatisch wanneer de historiek bij het openen niet reageert. De meetcurve verschijnt onmiddellijk zodra de gegevens beschikbaar zijn.",
     "en": "The EMS Status widget automatically recovers house consumption history when the initial load stalls. The measured consumption curve appears as soon as the data becomes available.",

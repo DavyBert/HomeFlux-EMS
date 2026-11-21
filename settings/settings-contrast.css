@@ -1,0 +1,179 @@
+/* Settings only. Pair all form text with opaque surfaces so Homey's injected
+   theme cannot leave pale labels on a pale background. OS forced-colors keeps
+   its own palette. Layout, visibility, settings values and previews are intact. */
+:root {
+  color-scheme: only dark !important;
+  --hf-text: #ffffff;
+  --hf-muted: #e5edf5;
+  --hf-soft: #d3deea;
+  --hf-border: #a8b8c9;
+  --hf-border-strong: #c5ec97;
+  --hf-accent-2: #c5ec97;
+}
+html, html body.hf-settings-contrast { background: #071018 !important; color: #fff !important; }
+html body.hf-settings-contrast :is(.panel, .homey-header, .tabs, .savebar,
+ .card, .tariff-card, .decision-box, .homey-form-fieldset, .homey-form-group,
+ .setting-cluster, .rate-policy-block, .priority-item, .instance-tabs,
+ .savings-card, .savings-chart-card, .forecast-note, .ev-headroom-box,
+ .autotune-param-card, .help-group, .help-item,
+ .vw-editor-card, .vw-profile-row, .vw-day-group, .vw-color-field,
+ .vw-brightness-field, .vw-section-colors, .vw-color-overrides) {
+  background: #101b28 !important; color: #fff !important;
+  border-color: #a8b8c9 !important;
+}
+/* Includes native Homey labels AND custom labels with bare text nodes, such
+   as the widget profile's Show/Fold and day-overview checkboxes. */
+html body.hf-settings-contrast :is(label, legend, summary, h1, h2, h3, h4,
+ h5, h6, p, li, dt, dd, th, td, output,
+ .homey-form-checkbox, .homey-form-checkbox span, .homey-form-label,
+ .homey-form-legend, .vw-check, .vw-check span, .vw-row-title,
+ .vw-brightness-title, .vw-brightness-value, .homey-title,
+ .statusline, .metric, .logic-key) {
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+html body.hf-settings-contrast :is(.muted, .ok, .homey-subtle, .homey-subtitle,
+ .help-item-desc, .help-empty, .help-chip, .flow-ref, .ev-headroom-detail,
+ .instance-number, .homey-form-description, small) {
+  color: #e5edf5 !important; -webkit-text-fill-color: #e5edf5 !important; opacity: 1 !important;
+}
+html body.hf-settings-contrast :is(label, legend, summary, p, small,
+ .instance-disabled, .rate-conflict-disabled, .planning-window-card.window-past,
+ .help-chip, .flow-ref, .savings-donut-center) { opacity: 1 !important; }
+html body.hf-settings-contrast :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=hidden]), select, textarea) {
+  color-scheme: only dark;
+  background: #060d15 !important; color: #fff !important;
+  -webkit-text-fill-color: #fff !important; caret-color: #fff;
+  border: 2px solid #a8b8c9 !important; opacity: 1 !important;
+}
+html body.hf-settings-contrast :is(select option, select optgroup) {
+  background: #060d15 !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+html body.hf-settings-contrast :is(input, textarea)::placeholder {
+  color: #d3deea !important; -webkit-text-fill-color: #d3deea !important; opacity: 1 !important;
+}
+html body.hf-settings-contrast :is(input[type=checkbox], input[type=radio], input[type=range]) {
+  accent-color: #c5ec97 !important; color-scheme: only dark;
+}
+html body.hf-settings-contrast input[type=color] { border: 2px solid #a8b8c9 !important; }
+html body.hf-settings-contrast :is(input, select, textarea):disabled {
+  opacity: 1 !important; border-style: dashed !important; cursor: not-allowed;
+}
+html body.hf-settings-contrast :is(button, .tab, .instance-tab, .day-chip) {
+  background: #182738 !important; color: #fff !important;
+  -webkit-text-fill-color: #fff !important; border-color: #a8b8c9 !important;
+}
+html body.hf-settings-contrast :is(button, .tab):disabled {
+  opacity: 1 !important; color: #d3deea !important;
+  -webkit-text-fill-color: #d3deea !important; border-style: dashed !important;
+}
+html body.hf-settings-contrast :is(.tab.active, .instance-tab.active,
+ .vw-profile-tabs button.active, .homey-button-primary, .homey-button-primary-full,
+ button.primary, .day-chip:has(input:checked)),
+html body.hf-settings-contrast :is(.tab.active, .instance-tab.active,
+ .vw-profile-tabs button.active, .homey-button-primary, .homey-button-primary-full,
+ button.primary):hover {
+  background: #c5ec97 !important; color: #071018 !important;
+  -webkit-text-fill-color: #071018 !important; border-color: #c5ec97 !important;
+}
+html body.hf-settings-contrast :is(.tab.active, .instance-tab.active,
+ .vw-profile-tabs button.active, .homey-button-primary, .homey-button-primary-full,
+ button.primary, .day-chip:has(input:checked)) :is(span, label) {
+  color: #071018 !important; -webkit-text-fill-color: #071018 !important;
+}
+html body.hf-settings-contrast a { color: #badaff !important; -webkit-text-fill-color: #badaff !important; }
+html body.hf-settings-contrast :is(.vw-row-number, .priority-rank) {
+  background: #1b4355 !important; color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+html body.hf-settings-contrast .input-monitor-table th { background: #182738 !important; }
+html body.hf-settings-contrast :is(.warning, .warning-note, .danger-note, .warn,
+ #batteryResponseWarning, #batteryResponseAveragingWarning) {
+  background: #241b10 !important; color: #ffdfac !important; -webkit-text-fill-color: #ffdfac !important;
+}
+html body.hf-settings-contrast :is(.bad, .error, .danger) {
+  background: #301617 !important; color: #ffcaca !important; -webkit-text-fill-color: #ffcaca !important;
+}
+html body.hf-settings-contrast :is(input, select, textarea, button, a, summary):focus-visible {
+  outline: 3px solid #badaff !important; outline-offset: 3px;
+}
+/* Keep the existing custom checkbox indicator visible without exposing its
+   deliberately transparent native input as a second checkbox. */
+html body.hf-settings-contrast #vwBrightnessControls .vw-native-check-indicator {
+  background: #182738 !important; border-color: #a8b8c9 !important;
+  color: #fff !important; -webkit-text-fill-color: #fff !important;
+}
+html body.hf-settings-contrast #vwBrightnessControls input:checked + .vw-native-check-indicator {
+  background: #c5ec97 !important; border-color: #c5ec97 !important;
+  color: #071018 !important; -webkit-text-fill-color: #071018 !important;
+}
+html body.hf-settings-contrast :is(.hf-help-toggle, .hf-help-panel) {
+  color-scheme: only dark;
+  --hf-info-fg: #fff; --hf-info-bg: #14291e;
+  --hf-info-border: #a9c6b0; --hf-info-focus: #badaff;
+}
+html body.hf-settings-contrast #panel-hvac :is(.hvac-permanent-block, .hvac-permanent-legend) {
+  color-scheme: only dark;
+  --hvac-permanent-bg: #14291e; --hvac-permanent-text: #fff;
+  --hvac-permanent-muted: #e5edf5; --hvac-permanent-border: #a9c6b0;
+  --hvac-permanent-input: #060d15; --hvac-permanent-input-border: #a8b8c9;
+  background: #14291e !important; color: #fff !important;
+}
+@media (prefers-contrast: more) {
+  html body.hf-settings-contrast :is(fieldset, .setting-cluster, .card, .tab,
+   .vw-profile-row, .vw-day-group, .vw-brightness-field, .vw-color-field) { border-width: 2px !important; }
+}
+@media (forced-colors: active) {
+  :root { color-scheme: light dark !important; --hf-text: CanvasText; --hf-muted: CanvasText; --hf-soft: CanvasText; --hf-border: CanvasText; }
+  html, html body.hf-settings-contrast.hf-settings-contrast,
+  html body.hf-settings-contrast.hf-settings-contrast :is(.panel, .homey-header, .tabs, .savebar,
+   .card, .tariff-card, .decision-box, fieldset, .homey-form-group, .setting-cluster,
+   .rate-policy-block, .priority-item, .instance-tabs, .savings-card, .savings-chart-card,
+   .forecast-note, .ev-headroom-box, .autotune-param-card, .help-group, .help-item,
+   .vw-editor-card, .vw-profile-row, .vw-day-group, .vw-color-field, .vw-brightness-field,
+   .vw-section-colors, .vw-color-overrides, .hf-help-panel, .hvac-permanent-block,
+   .hvac-permanent-legend, .vw-row-number, .priority-rank, #batteryResponseWarning, #batteryResponseAveragingWarning, .warning, .warning-note, .danger-note, .warn, .bad, .error, .danger) {
+    background: Canvas !important; color: CanvasText !important;
+    -webkit-text-fill-color: CanvasText !important; border-color: CanvasText !important;
+    --hvac-permanent-text: CanvasText; --hvac-permanent-muted: CanvasText;
+    --hf-info-fg: CanvasText; --hf-info-bg: Canvas;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast :is(label, legend, summary, h1, h2, h3, h4, h5, h6,
+   p, span, small, li, dt, dd, th, td, output, .muted, .ok, .homey-subtle, .homey-subtitle,
+   .metric, .statusline, .flow-ref, .ev-headroom-detail, .help-item-desc, .help-empty, .help-chip,
+   .instance-number, .homey-form-description, .vw-row-number, .priority-rank) {
+    color: CanvasText !important; -webkit-text-fill-color: CanvasText !important;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast :is(input, select, textarea),
+  html body.hf-settings-contrast.hf-settings-contrast #panel-hvac .hvac-permanent-block :is(input, select),
+  html body.hf-settings-contrast.hf-settings-contrast :is(select option, select optgroup) {
+    forced-color-adjust: auto; background: Field !important; color: FieldText !important;
+    -webkit-text-fill-color: FieldText !important; border-color: FieldText !important; accent-color: Highlight !important;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast :is(button, .tab, .instance-tab, .hf-help-toggle) {
+    forced-color-adjust: auto; background: ButtonFace !important; color: ButtonText !important;
+    -webkit-text-fill-color: ButtonText !important; border: 2px solid ButtonText !important;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast :is(.tab.active, .instance-tab.active,
+   .vw-profile-tabs button.active, .homey-button-primary, .homey-button-primary-full,
+   button.primary, .day-chip:has(input:checked)),
+  html body.hf-settings-contrast.hf-settings-contrast :is(.tab.active, .instance-tab.active,
+   .vw-profile-tabs button.active, .homey-button-primary, .homey-button-primary-full,
+   button.primary):hover {
+    background: Highlight !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast :is(.tab.active, .instance-tab.active,
+   .vw-profile-tabs button.active, .homey-button-primary, .homey-button-primary-full,
+   button.primary, .day-chip:has(input:checked)) :is(span, label) {
+    color: HighlightText !important; -webkit-text-fill-color: HighlightText !important;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast .hf-help-toggle { --hf-info-fg: ButtonText; --hf-info-bg: ButtonFace; --hf-info-border: ButtonText; }
+  html body.hf-settings-contrast.hf-settings-contrast .hf-help-toggle .hf-help-glyph { background: ButtonFace !important; color: ButtonText !important; -webkit-text-fill-color: ButtonText !important; }
+  html body.hf-settings-contrast.hf-settings-contrast a { color: LinkText !important; -webkit-text-fill-color: LinkText !important; }
+  html body.hf-settings-contrast.hf-settings-contrast :is(input, textarea)::placeholder { color: GrayText !important; -webkit-text-fill-color: GrayText !important; }
+  html body.hf-settings-contrast.hf-settings-contrast #vwBrightnessControls .vw-native-check-indicator {
+    background: Field !important; color: FieldText !important; -webkit-text-fill-color: FieldText !important; border-color: FieldText !important;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast #vwBrightnessControls input:checked + .vw-native-check-indicator {
+    background: Highlight !important; color: HighlightText !important; -webkit-text-fill-color: HighlightText !important; border-color: Highlight !important;
+  }
+  html body.hf-settings-contrast.hf-settings-contrast :is(input, select, textarea, button, a, summary):focus-visible { outline-color: Highlight !important; }
+}
