@@ -28,14 +28,16 @@ async function session(settings = {}) {
   const ui = vm.createContext({ console, document, window, Homey, Date: ClockDate,
     requestAnimationFrame: cb => cb(),
     setInterval: (fn, ms) => { const id = ++counter; timers.set(id, { fn, ms, due: clock + ms }); return id; },
-    clearInterval: id => timers.delete(id) });
+    clearInterval: id => timers.delete(id),
+    setTimeout:(fn,ms)=>{const id=++counter;timers.set(id,{fn,ms,due:clock+ms,once:true});return id;},
+    clearTimeout:id=>timers.delete(id) });
   vm.runInContext(source, ui); await vm.runInContext('onHomeyReady(Homey)', ui);
   async function advance(ms) {
     const target = clock + ms;
     for (;;) {
       const next = [...timers.entries()].sort((a,b) => a[1].due - b[1].due)[0];
       if (!next || next[1].due > target) break;
-      clock = next[1].due; next[1].due += next[1].ms; next[1].fn(); await drain();
+      clock = next[1].due; if(next[1].once)timers.delete(next[0]);else next[1].due += next[1].ms; next[1].fn(); await drain();
     }
     clock = target; await drain();
   }

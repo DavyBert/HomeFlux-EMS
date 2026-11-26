@@ -136,6 +136,7 @@ vm.runInContext(between(outer,"      let persistedHouseHistory = [], historyDate
  assert.equal(first.visualSocPlan.rows.length,1);assert.equal(second.visualSocPlan,undefined);
  assert.equal(second.tariffTimeline[0].label,'Vaste prijs');
  cfg={...cfg,dayPlanningMaxSoc:65};
+ fixture.widgetStatusSettingsRevision++; // simulate a Homey settings notification
  const changed=await api.getStatus({homey:{app:fixture},query:{visualSavings:'1',planRevision:first.visualSocPlanRevision}});
  assert.equal(changed.visualPlanner.dayPlanningMaxSoc,65);
  fixture.planningCache.value.plan={targetSoc:70,rows:[]};

@@ -1,0 +1,25 @@
+{
+  "manualAndShared": {
+    "passed": 10,
+    "cases": [
+      "Upgrade defaults OFF; no migration/config writes; RAM cache shape preserved",
+      "Multiple nominal powers drive full shared HVAC budget with existing 20% margin",
+      "Invalid/missing powers never mean zero; diagnostics and admission name incomplete direction",
+      "Switching during automatic/manual probe cancels only HVAC and preserves restoration plus EV state",
+      "Restart restores manual grouped config and retains automatically learned powers",
+      "Direct control learns first safe power after two minutes; independent starts refine three samples",
+      "Second shared HVAC starts without a separate measurement or resetting root observation; source counts once",
+      "Actual coordinator admits shared secondary during source measurement without a learning hold",
+      "Independent HVAC interference rejected; clean partial window retained without counting twice",
+      "Shared source already demanding before root start cannot become a false full-power estimate"
+    ]
+  },
+  "ev": {
+    "modeAndCurrentTraces": 4,
+    "actualEvMeasurementTraces": 4,
+    "fourBatteries": true,
+    "secondsPerTrace": 600,
+    "identicalMethods": 177,
+    "identicalModules": 12
+  }
+}

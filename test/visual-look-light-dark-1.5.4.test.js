@@ -1,4 +1,5 @@
 'use strict';
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -8,7 +9,7 @@ const manifest=JSON.parse(fs.readFileSync(path.join(root,'app.json'),'utf8'));
 const index=fs.readFileSync(path.join(root,'widgets/status/public/index.html'),'utf8');
 const visual=fs.readFileSync(path.join(root,'widgets/status/public/visual.html'),'utf8');
 const changes=JSON.parse(fs.readFileSync(path.join(root,'.homeychangelog.json'),'utf8'));
-assert.equal(manifest.version,'1.5.4');
+assert.equal(manifest.version,releaseVersion);
 assert.deepEqual(manifest.widgets.status,{...spec,id:'status'});
 assert.equal(spec.settings[0].id,'visualLook');
 assert.equal(spec.settings[0].value,false);

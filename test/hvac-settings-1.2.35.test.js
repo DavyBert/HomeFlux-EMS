@@ -8,7 +8,7 @@ for(const lang of ['nl','en','fr','de','es']){
  const dom=new JSDOM(html),document=dom.window.document,q=id=>document.getElementById(id),dict=JSON.parse(fs.readFileSync('settings/translations/'+lang+'.json')),t=createTranslator(dict);
  const numeric=new Set(array('numeric')),boolean=new Set(array('boolean'));
  for(let i=1;i<=10;i++){const stem='hvac'+(i>1?i:'');for(const suffix of array('hvacNumericSuffixes'))numeric.add(stem+suffix);for(const suffix of array('hvacBooleanSuffixes'))boolean.add(stem+suffix);}
- const ctx=vm.createContext({document,q,rates:[{},{},{}],uiLanguage:lang==='nl'?'nl':'en',translateUiText:t,instanceStem:(k,i)=>k+(i===1?'':i),numeric,boolean,jsonArray:new Set(),HomeFluxHvacSettings:{update:(i,tr)=>ui.update(i,tr,document)}});
+ const ctx=vm.createContext({hvacPowerUi:{refresh(){}},document,q,rates:[{},{},{}],uiLanguage:lang==='nl'?'nl':'en',translateUiText:t,instanceStem:(k,i)=>k+(i===1?'':i),numeric,boolean,jsonArray:new Set(),HomeFluxHvacSettings:{update:(i,tr)=>ui.update(i,tr,document)}});
  vm.runInContext(extract('updateHvacInstanceUi'),ctx);vm.runInContext(extract('currentSettingValue'),ctx);q('hvacCount').value=10;
  const start=html.indexOf("        if(id==='hvacCoordination'){"),end=html.indexOf('        if (value === undefined',start);vm.runInContext("function loadCoordination(value){const id='hvacCoordination';"+html.slice(start,end)+'}',ctx);
  const masked=node=>{for(let p=node;p;p=p.parentElement)if(p.classList.contains('hidden'))return true;return false;};

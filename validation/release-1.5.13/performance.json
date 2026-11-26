@@ -1,0 +1,351 @@
+{
+  "hostOnly": true,
+  "physicalHomeyMeasured": false,
+  "calls": 300000,
+  "median": [
+    {
+      "kind": "baseline",
+      "manual": false,
+      "medianCpuMs": 437.711,
+      "medianRetainedHeapBytes": 218408,
+      "minCpuMs": 415.127,
+      "maxCpuMs": 520.507
+    },
+    {
+      "kind": "baseline",
+      "manual": true,
+      "medianCpuMs": 395.823,
+      "medianRetainedHeapBytes": 110136,
+      "minCpuMs": 386.099,
+      "maxCpuMs": 423.574
+    },
+    {
+      "kind": "updated",
+      "manual": false,
+      "medianCpuMs": 444.397,
+      "medianRetainedHeapBytes": 217064,
+      "minCpuMs": 426.437,
+      "maxCpuMs": 517.954
+    },
+    {
+      "kind": "updated",
+      "manual": true,
+      "medianCpuMs": 403.033,
+      "medianRetainedHeapBytes": 104408,
+      "minCpuMs": 388.236,
+      "maxCpuMs": 428.29
+    }
+  ],
+  "runs": [
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/baseline/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 474.967,
+          "wallMs": 353.234527,
+          "retainedHeapBytes": 230072,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 395.823,
+          "wallMs": 324.18869400000005,
+          "retainedHeapBytes": 98200,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        }
+      ],
+      "repeat": 0,
+      "kind": "baseline"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/source/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 444.397,
+          "wallMs": 331.395041,
+          "retainedHeapBytes": 218000,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 308
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 427.776,
+          "wallMs": 361.08007699999996,
+          "retainedHeapBytes": 102104,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 307
+        }
+      ],
+      "repeat": 0,
+      "kind": "updated"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/source/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 441.814,
+          "wallMs": 333.69608200000005,
+          "retainedHeapBytes": 217064,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 308
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 403.033,
+          "wallMs": 347.661378,
+          "retainedHeapBytes": 99288,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 307
+        }
+      ],
+      "repeat": 1,
+      "kind": "updated"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/baseline/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 437.711,
+          "wallMs": 330.1702480000001,
+          "retainedHeapBytes": 216112,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 423.574,
+          "wallMs": 341.732843,
+          "retainedHeapBytes": 110136,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        }
+      ],
+      "repeat": 1,
+      "kind": "baseline"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/baseline/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 435.139,
+          "wallMs": 326.670745,
+          "retainedHeapBytes": 218568,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 386.099,
+          "wallMs": 308.21899300000007,
+          "retainedHeapBytes": 119416,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        }
+      ],
+      "repeat": 2,
+      "kind": "baseline"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/source/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 426.437,
+          "wallMs": 318.97998400000006,
+          "retainedHeapBytes": 217616,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 308
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 397.925,
+          "wallMs": 322.82216100000005,
+          "retainedHeapBytes": 104408,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 307
+        }
+      ],
+      "repeat": 2,
+      "kind": "updated"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/source/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 517.954,
+          "wallMs": 392.51393099999996,
+          "retainedHeapBytes": 215880,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 308
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 388.236,
+          "wallMs": 317.2725149999999,
+          "retainedHeapBytes": 107784,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 307
+        }
+      ],
+      "repeat": 3,
+      "kind": "updated"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/baseline/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 415.127,
+          "wallMs": 309.09566300000006,
+          "retainedHeapBytes": 218408,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 393.48,
+          "wallMs": 312.5698779999999,
+          "retainedHeapBytes": 119624,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        }
+      ],
+      "repeat": 3,
+      "kind": "baseline"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/baseline/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 520.507,
+          "wallMs": 409.619692,
+          "retainedHeapBytes": 215056,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 407.579,
+          "wallMs": 334.940471,
+          "retainedHeapBytes": 105256,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 2
+        }
+      ],
+      "repeat": 4,
+      "kind": "baseline"
+    },
+    {
+      "node": "v22.22.0",
+      "root": "/workspace/scratch/bdd0abb3f31d/work-1.5.13/source/HomeFlux-EMS",
+      "physicalHomeyMeasured": false,
+      "measurements": [
+        {
+          "manual": false,
+          "calls": 15000,
+          "cpuMs": 450.9,
+          "wallMs": 345.1437849999999,
+          "retainedHeapBytes": 207376,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 308
+        },
+        {
+          "manual": true,
+          "calls": 15000,
+          "cpuMs": 428.29,
+          "wallMs": 359.1053209999999,
+          "retainedHeapBytes": 109288,
+          "settingsReads": 0,
+          "settingsWrites": 0,
+          "newTimers": 0,
+          "learningConfigBytes": 307
+        }
+      ],
+      "repeat": 4,
+      "kind": "updated"
+    }
+  ]
+}

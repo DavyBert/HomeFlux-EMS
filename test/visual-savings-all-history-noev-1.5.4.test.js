@@ -53,7 +53,7 @@ const homey={app};
  assert.ok(visual.visualSavings.periods.month.periodSavings>visual.visualSavings.periods.week.periodSavings);
  assert.ok(visual.visualSavings.periods.year.periodSavings>visual.visualSavings.periods.month.periodSavings);
  assert.ok(visual.visualSavings.periods.total.periodSavings>visual.visualSavings.periods.year.periodSavings);
- require('node:fs').writeFileSync('/mnt/data/visual_154_noev_historical_snapshot.json', JSON.stringify(visual.visualSavings));
+ require('node:fs').writeFileSync(require('node:path').join(__dirname,'../validation/visual_154_noev_historical_snapshot.json'), JSON.stringify(visual.visualSavings));
  const before=reads;
  const again=await newWidget.getStatus({homey,query:{visualSavings:'1'}});
  assert.equal(reads,before,'Second visual /status uses one-minute RAM cache');

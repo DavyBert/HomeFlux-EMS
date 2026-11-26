@@ -1,0 +1,1054 @@
+{
+  "version": "1.5.13",
+  "node": "22.22.0",
+  "baseZip": "HomeFlux-EMS-v1.5.12-Permanente-SOC-bewaking.zip",
+  "baseSha256": "b4ad809032dda1276d02370377b1541206f11a05b6146b6435f6a5cdd51c9116",
+  "baseline": {
+    "passed": 218,
+    "total": 246
+  },
+  "publishValidation": true,
+  "hardwareTested": false,
+  "historicalBeforeTestMaintenance": {
+    "afterTargetedReruns": {
+      "passed": 229,
+      "total": 249,
+      "failures": [
+        "ev-recording-audit-1.2.4.test.js",
+        "injection-economics-ui-1.3.1.test.js",
+        "injection-mode-1.3.1.test.js",
+        "injection-target-status-1.3.1.test.js",
+        "localization-1.2.18.test.js",
+        "performance-split-loop.test.js",
+        "phase-reception-1.3.1.test.js",
+        "savings-p1-fallback-1.5.4.test.js",
+        "settings-startup.test.js",
+        "visual-compact-header-1.5.4.test.js",
+        "visual-look-1.5.4.test.js",
+        "visual-look-light-dark-1.5.4.test.js",
+        "visual-look-single-status-1.5.4.test.js",
+        "visual-mobile-transparency-release-1.5.4.test.js",
+        "visual-next-soc-goal-1.5.4.test.js",
+        "visual-savings-all-history-noev-1.5.4.test.js",
+        "visual-savings-rolling-1.5.4.test.js",
+        "widget-insights-lifecycle-1.2.1.test.js",
+        "widget-translations-central-soc-1.5.9.test.js",
+        "widget.test.js"
+      ],
+      "newFailuresComparedToBaseline": []
+    }
+  },
+  "completedFullRun": {
+    "passed": 249,
+    "total": 249,
+    "failures": [],
+    "syntax": {
+      "javascript": 384,
+      "inlineScripts": 5,
+      "json": 363
+    }
+  },
+  "repairedTestsOnUnmodified1512Runtime": {
+    "passed": 20,
+    "total": 20,
+    "failures": []
+  },
+  "results": {
+    "active-injection-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.92
+    },
+    "active-charge-1.1.2.test.js": {
+      "pass": true,
+      "seconds": 1.23
+    },
+    "autotune-permissions-1.4.5.test.js": {
+      "pass": true,
+      "seconds": 0.23
+    },
+    "autotune-planning-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "app-control.test.js": {
+      "pass": true,
+      "seconds": 0.77
+    },
+    "autotune.test.js": {
+      "pass": true,
+      "seconds": 0.14
+    },
+    "autotune-restart-1.2.33.test.js": {
+      "pass": true,
+      "seconds": 0.54
+    },
+    "battery-power-1.2.2.test.js": {
+      "pass": true,
+      "seconds": 1.33
+    },
+    "battery-response-1.2.19.test.js": {
+      "pass": true,
+      "seconds": 0.77
+    },
+    "battery-response-ui-1.2.19.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "battery-settings-isolation-1.2.8.test.js": {
+      "pass": true,
+      "seconds": 0.43
+    },
+    "battery-strategy-advice-1.2.41.test.js": {
+      "pass": true,
+      "seconds": 2.83
+    },
+    "battery-night-1.1.18.test.js": {
+      "pass": true,
+      "seconds": 5.88
+    },
+    "charge-feedback-1.0.8.test.js": {
+      "pass": true,
+      "seconds": 0.94
+    },
+    "charge-margin-1.2.23.test.js": {
+      "pass": true,
+      "seconds": 0.1
+    },
+    "charge-strategy-1.2.12.test.js": {
+      "pass": true,
+      "seconds": 0.43
+    },
+    "blocked-feedback-1.2.10.test.js": {
+      "pass": true,
+      "seconds": 1.76
+    },
+    "charge-strategy-control-1.2.12.test.js": {
+      "pass": true,
+      "seconds": 0.43
+    },
+    "context-refresh-1.0.10.test.js": {
+      "pass": true,
+      "seconds": 0.93
+    },
+    "direction-busy-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "direction-notice-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "direction-phase-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "dynamic-charge-deferral-1.5.5.test.js": {
+      "pass": true,
+      "seconds": 0.11
+    },
+    "dynamic-deferral-app-integration-1.5.5.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "dynamic-price-fast-readiness-1.3.2.test.js": {
+      "pass": true,
+      "seconds": 0.34
+    },
+    "dynamic-price-reuse-1.3.3.test.js": {
+      "pass": true,
+      "seconds": 0.49
+    },
+    "dynamic-tariff-midnight-1.5.2.test.js": {
+      "pass": true,
+      "seconds": 0.21
+    },
+    "efficiency.test.js": {
+      "pass": true,
+      "seconds": 0.18
+    },
+    "energy-range-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.17
+    },
+    "engine.test.js": {
+      "pass": true,
+      "seconds": 0.17
+    },
+    "ev-battery-options-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.49
+    },
+    "cpu-coalescing-1.2.13.test.js": {
+      "pass": true,
+      "seconds": 6.85
+    },
+    "ev-battery-transition-1.1.9.test.js": {
+      "pass": true,
+      "seconds": 4.34
+    },
+    "ev-context-delay-1.1.13.test.js": {
+      "pass": true,
+      "seconds": 2.52
+    },
+    "ev-dashboard-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.45
+    },
+    "ev-confirmed-power-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 4.41
+    },
+    "ev-deadline-cache-1.1.12.test.js": {
+      "pass": true,
+      "seconds": 1.5
+    },
+    "ev-deadline-planner-1.1.17.test.js": {
+      "pass": true,
+      "seconds": 0.1
+    },
+    "ev-duplicate-cpu-1.1.12.test.js": {
+      "pass": true,
+      "seconds": 0.56
+    },
+    "ev-energy-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.31
+    },
+    "ev-feedback-1.0.11.test.js": {
+      "pass": true,
+      "seconds": 5.7
+    },
+    "ev-flow-resume-waf-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.68
+    },
+    "ev-grid-budget-1.2.13.test.js": {
+      "pass": true,
+      "seconds": 2.59
+    },
+    "ev-deadline-integration-1.1.17.test.js": {
+      "pass": true,
+      "seconds": 11.66
+    },
+    "ev-headroom.test.js": {
+      "pass": true,
+      "seconds": 0.04
+    },
+    "ev-house-publication-1.2.5.test.js": {
+      "pass": true,
+      "seconds": 0.83
+    },
+    "ev-house-reference-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.99
+    },
+    "ev-grid-permission-1.2.5.test.js": {
+      "pass": true,
+      "seconds": 7.68
+    },
+    "ev-mode-recording-1.2.5.test.js": {
+      "pass": true,
+      "seconds": 5.64
+    },
+    "ev-multiday-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.67
+    },
+    "ev-multiday-control-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 1.13
+    },
+    "ev-persistence-1.1.20.test.js": {
+      "pass": true,
+      "seconds": 0.9
+    },
+    "ev-phase-1.2.29.test.js": {
+      "pass": true,
+      "seconds": 0.13
+    },
+    "ev-phase-output-1.2.29.test.js": {
+      "pass": true,
+      "seconds": 1.87
+    },
+    "ev-physical-config-cache-1.1.16.test.js": {
+      "pass": true,
+      "seconds": 0.36
+    },
+    "ev-physical-settings-1.1.16.test.js": {
+      "pass": true,
+      "seconds": 1.42
+    },
+    "ev-plan-1.1.15.test.js": {
+      "pass": true,
+      "seconds": 7.08
+    },
+    "ev-plan-centralization-1.1.16.test.js": {
+      "pass": true,
+      "seconds": 0.38
+    },
+    "ev-pv-house-first-1.1.11.test.js": {
+      "pass": true,
+      "seconds": 7.47
+    },
+    "ev-recording-audit-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 4.99
+    },
+    "ev-savings-export-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.12
+    },
+    "ev-savings-flow-1.2.6.test.js": {
+      "pass": true,
+      "seconds": 0.28
+    },
+    "ev-input-work-1.1.12.test.js": {
+      "pass": true,
+      "seconds": 37.89
+    },
+    "ev-widget-calendar-1.2.32.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "ev-widget-calendar-ui-1.2.32.test.js": {
+      "pass": true,
+      "seconds": 0.43
+    },
+    "ev-session-continuity-1.2.39.test.js": {
+      "pass": true,
+      "seconds": 0.91
+    },
+    "ev-widget-emergency-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.2
+    },
+    "ev-widget-handler-audit-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "ev-widget-rolling-periods-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.1
+    },
+    "ev-widget-ui-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "ev-work-1.1.16.test.js": {
+      "pass": true,
+      "seconds": 1.06
+    },
+    "ev-widget-regression-1.2.4.test.js": {
+      "pass": true,
+      "seconds": 1.75
+    },
+    "fast-control-audit-1.0.6.test.js": {
+      "pass": true,
+      "seconds": 0.65
+    },
+    "features-1.2.6.test.js": {
+      "pass": true,
+      "seconds": 0.45
+    },
+    "features-1.2.16.test.js": {
+      "pass": true,
+      "seconds": 1.02
+    },
+    "features-1.2.9.test.js": {
+      "pass": true,
+      "seconds": 0.68
+    },
+    "flexible-loads.test.js": {
+      "pass": true,
+      "seconds": 0.21
+    },
+    "features-control-1.2.9.test.js": {
+      "pass": true,
+      "seconds": 7.14
+    },
+    "flow-output-keepalive-1.2.39.test.js": {
+      "pass": true,
+      "seconds": 1.4
+    },
+    "flow-slot-cards.test.js": {
+      "pass": true,
+      "seconds": 1.41
+    },
+    "help-catalog.test.js": {
+      "pass": true,
+      "seconds": 0.06
+    },
+    "high-pv-policy-storage-1.3.2.test.js": {
+      "pass": true,
+      "seconds": 0.65
+    },
+    "high-pv-saving-1.3.2.test.js": {
+      "pass": true,
+      "seconds": 0.12
+    },
+    "high-pv-settings-1.3.2.test.js": {
+      "pass": true,
+      "seconds": 58.04
+    },
+    "homey-energy.test.js": {
+      "pass": true,
+      "seconds": 0.06
+    },
+    "hvac-budget-1.2.25.test.js": {
+      "pass": true,
+      "seconds": 0.55
+    },
+    "hvac-comfort-1.2.21.test.js": {
+      "pass": true,
+      "seconds": 0.3
+    },
+    "hvac-comfort-cycle-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.98
+    },
+    "hvac-control-window-1.5.2.test.js": {
+      "pass": true,
+      "seconds": 0.37
+    },
+    "hvac-coordination-1.2.15.test.js": {
+      "pass": true,
+      "seconds": 0.74
+    },
+    "hvac-essential-1.2.34.test.js": {
+      "pass": true,
+      "seconds": 0.23
+    },
+    "hvac-ev-isolation-1.5.13.test.js": {
+      "pass": true,
+      "seconds": 1.47
+    },
+    "hvac-flow-1.2.22.test.js": {
+      "pass": true,
+      "seconds": 0.66
+    },
+    "hvac-keep-on-1.2.26.test.js": {
+      "pass": true,
+      "seconds": 0.37
+    },
+    "hvac-keep-on-1.2.27.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "hvac-learning-1.2.38.test.js": {
+      "pass": true,
+      "seconds": 0.33
+    },
+    "hvac-legacy-group-1.2.41.test.js": {
+      "pass": true,
+      "seconds": 0.21
+    },
+    "hvac-migration-1.2.7.test.js": {
+      "pass": true,
+      "seconds": 2.23
+    },
+    "hvac-permanent-1.2.7.test.js": {
+      "pass": true,
+      "seconds": 13.14
+    },
+    "hvac-power-1.5.13.test.js": {
+      "pass": true,
+      "seconds": 0.4
+    },
+    "flow-keepalive-ui-1.2.39.test.js": {
+      "pass": true,
+      "seconds": 99.46
+    },
+    "hvac-presentation-1.2.23.test.js": {
+      "pass": true,
+      "seconds": 0.29
+    },
+    "hvac-priority-1.5.1.test.js": {
+      "pass": true,
+      "seconds": 0.61
+    },
+    "hvac-priority-1.5.2.test.js": {
+      "pass": true,
+      "seconds": 0.34
+    },
+    "hvac-runtime-1.2.34.test.js": {
+      "pass": true,
+      "seconds": 0.47
+    },
+    "hvac-settings-1.2.34.test.js": {
+      "pass": true,
+      "seconds": 8.02
+    },
+    "hvac-settings-1.2.35.test.js": {
+      "pass": true,
+      "seconds": 15.07
+    },
+    "hvac-tariff-1.2.35.test.js": {
+      "pass": true,
+      "seconds": 0.61
+    },
+    "hvac-ui-1.2.7.test.js": {
+      "pass": true,
+      "seconds": 1.13
+    },
+    "hvac-widget-feedback-1.2.38.test.js": {
+      "pass": true,
+      "seconds": 1.46
+    },
+    "hybrid-handover-1.2.33.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "idle-guard-1.0.8.test.js": {
+      "pass": true,
+      "seconds": 0.92
+    },
+    "import-avoidance-1.2.17.test.js": {
+      "pass": true,
+      "seconds": 3.2
+    },
+    "injection-accounting-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.23
+    },
+    "injection-economics-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.66
+    },
+    "injection-economics-ui-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.12
+    },
+    "injection-feedback-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.2
+    },
+    "injection-hvac-publication-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.69
+    },
+    "injection-lifecycle-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.31
+    },
+    "injection-loads-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.51
+    },
+    "injection-mode-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.79
+    },
+    "injection-output-fixes-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "injection-price-fixes-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.68
+    },
+    "injection-target-status-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.27
+    },
+    "hvac-power-ui-1.5.13.test.js": {
+      "pass": true,
+      "seconds": 93.56
+    },
+    "input-monitor-1.1.14.test.js": {
+      "pass": true,
+      "seconds": 0.23
+    },
+    "input-monitor-ui-1.1.14.test.js": {
+      "pass": true,
+      "seconds": 0.08
+    },
+    "input-warnings-1.2.12.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "input-warnings-widget-1.2.12.test.js": {
+      "pass": true,
+      "seconds": 0.29
+    },
+    "localization-1.2.18.test.js": {
+      "pass": true,
+      "seconds": 0.25
+    },
+    "manual-approval-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "memory-and-hvac-rest-1.2.38.test.js": {
+      "pass": true,
+      "seconds": 0.34
+    },
+    "missing-battery-warning-1.5.12.test.js": {
+      "pass": true,
+      "seconds": 0.9
+    },
+    "injection-ui-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 52.88
+    },
+    "multi-flexible-loads.test.js": {
+      "pass": true,
+      "seconds": 0.15
+    },
+    "night-forecast-1.1.4.test.js": {
+      "pass": true,
+      "seconds": 0.45
+    },
+    "morning-day-planning-1.5.5.test.js": {
+      "pass": true,
+      "seconds": 7.22
+    },
+    "night-restart-1.1.18.test.js": {
+      "pass": true,
+      "seconds": 0.36
+    },
+    "output-tests.test.js": {
+      "pass": true,
+      "seconds": 0.13
+    },
+    "p1-fast-proof-order-1.3.3.test.js": {
+      "pass": true,
+      "seconds": 0.19
+    },
+    "p1-settings-snapshot-1.3.3.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "p1-trace-app-integration-1.3.3.test.js": {
+      "pass": true,
+      "seconds": 0.17
+    },
+    "p1-trace-monitor-1.3.3.test.js": {
+      "pass": true,
+      "seconds": 0.04
+    },
+    "p1-trace-ui-1.3.3.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "peak-guard-all-modes-1.2.11.test.js": {
+      "pass": true,
+      "seconds": 1.19
+    },
+    "performance-architecture.test.js": {
+      "pass": true,
+      "seconds": 0.14
+    },
+    "performance-split-loop.test.js": {
+      "pass": true,
+      "seconds": 0.15
+    },
+    "phase-detection-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.4
+    },
+    "phase-emergency-1.2.31.test.js": {
+      "pass": true,
+      "seconds": 3.09
+    },
+    "phase-emergency-ui-1.2.31.test.js": {
+      "pass": true,
+      "seconds": 0.12
+    },
+    "phase-guard-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.2
+    },
+    "phase-limiter-1.2.30.test.js": {
+      "pass": true,
+      "seconds": 0.24
+    },
+    "phase-live-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "phase-output-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "phase-peak-assist-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.11
+    },
+    "phase-peak-assist-output-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.19
+    },
+    "phase-peakguard-cpu-gate-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.41
+    },
+    "phase-reception-1.3.1.test.js": {
+      "pass": true,
+      "seconds": 0.13
+    },
+    "phase-recovery-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.29
+    },
+    "phase-ui-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.08
+    },
+    "planning-limits-1.0.7.test.js": {
+      "pass": true,
+      "seconds": 0.27
+    },
+    "price-alignment-names-1.0.6.test.js": {
+      "pass": true,
+      "seconds": 0.43
+    },
+    "price-alignment-trend-1.3.2.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "price-sources-1.0.6.test.js": {
+      "pass": true,
+      "seconds": 0.4
+    },
+    "price-ui-1.0.6.test.js": {
+      "pass": true,
+      "seconds": 0.08
+    },
+    "pv-plan-feedback.test.js": {
+      "pass": true,
+      "seconds": 0.21
+    },
+    "pv-source-1.1.1.test.js": {
+      "pass": true,
+      "seconds": 0.4
+    },
+    "regressions-0.7.10.test.js": {
+      "pass": true,
+      "seconds": 0.14
+    },
+    "regressions-0.7.11.test.js": {
+      "pass": true,
+      "seconds": 0.17
+    },
+    "regressions-0.7.15.test.js": {
+      "pass": true,
+      "seconds": 0.11
+    },
+    "regressions-0.7.16.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "regressions-0.7.8.test.js": {
+      "pass": true,
+      "seconds": 0.14
+    },
+    "regressions-0.7.9.test.js": {
+      "pass": true,
+      "seconds": 0.86
+    },
+    "regressions-0.8.1.test.js": {
+      "pass": true,
+      "seconds": 0.1
+    },
+    "regressions-0.8.2.test.js": {
+      "pass": true,
+      "seconds": 0.15
+    },
+    "regressions-0.8.3.test.js": {
+      "pass": true,
+      "seconds": 0.24
+    },
+    "regressions-0.8.4.test.js": {
+      "pass": true,
+      "seconds": 0.54
+    },
+    "regressions-0.8.7.test.js": {
+      "pass": true,
+      "seconds": 0.24
+    },
+    "regressions-0.9.1.test.js": {
+      "pass": true,
+      "seconds": 0.93
+    },
+    "regressions-0.9.2.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "regressions-0.9.3.test.js": {
+      "pass": true,
+      "seconds": 0.21
+    },
+    "regressions-0.9.5.test.js": {
+      "pass": true,
+      "seconds": 0.3
+    },
+    "regressions-0.9.7.test.js": {
+      "pass": true,
+      "seconds": 0.24
+    },
+    "regressions-0.9.8.test.js": {
+      "pass": true,
+      "seconds": 0.34
+    },
+    "regressions-0.9.9.test.js": {
+      "pass": true,
+      "seconds": 0.12
+    },
+    "regressions-1.0.0.test.js": {
+      "pass": true,
+      "seconds": 0.2
+    },
+    "safety-max-1.2.28.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "safety-recovery-1.2.39.test.js": {
+      "pass": true,
+      "seconds": 0.13
+    },
+    "savings-metered-cost-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "savings-p1-fallback-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.11
+    },
+    "savings.test.js": {
+      "pass": true,
+      "seconds": 0.11
+    },
+    "settings-cache-1.0.12.test.js": {
+      "pass": true,
+      "seconds": 0.3
+    },
+    "settings-global-contrast-1.5.12.test.js": {
+      "pass": true,
+      "seconds": 2.48
+    },
+    "night-options-ui-1.2.37.test.js": {
+      "pass": true,
+      "seconds": 41.9
+    },
+    "settings-help-style-1.2.37.test.js": {
+      "pass": true,
+      "seconds": 0.58
+    },
+    "settings-runtime-audit.test.js": {
+      "pass": true,
+      "seconds": 0.11
+    },
+    "settings-startup.test.js": {
+      "pass": true,
+      "seconds": 0.1
+    },
+    "settings-translations.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "soc-monitor-permanent-1.5.12.test.js": {
+      "pass": true,
+      "seconds": 0.63
+    },
+    "soc-settings-contrast-1.5.12.test.js": {
+      "pass": true,
+      "seconds": 12.53
+    },
+    "source-switch-1.1.3.test.js": {
+      "pass": true,
+      "seconds": 0.3
+    },
+    "split-resend-seconds-1.1.10.test.js": {
+      "pass": true,
+      "seconds": 0.26
+    },
+    "status-request-coalescing-1.2.38.cjs": {
+      "pass": true,
+      "seconds": 0.06
+    },
+    "settings-help-1.2.37.test.js": {
+      "pass": true,
+      "seconds": 65.2
+    },
+    "visual-compact-header-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "visual-dynamic-timeline-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.08
+    },
+    "visual-ev-savings-1.5.6.test.js": {
+      "pass": true,
+      "seconds": 0.28
+    },
+    "visual-ev-status-transport-1.5.6.test.js": {
+      "pass": true,
+      "seconds": 1.5
+    },
+    "visual-house-history-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.14
+    },
+    "visual-house-startup-recovery-1.5.11.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "visual-look-1.5.3.test.js": {
+      "pass": true,
+      "seconds": 0.08
+    },
+    "visual-look-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.09
+    },
+    "visual-look-light-dark-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.06
+    },
+    "visual-look-single-status-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.08
+    },
+    "visual-minute-refresh-isolation-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "visual-mobile-transparency-release-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "visual-next-soc-goal-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "visual-next-tariff-no-flicker-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "visual-performance-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "visual-profile-startup-recovery-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.04
+    },
+    "visual-savings-all-history-noev-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.12
+    },
+    "visual-savings-rolling-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.11
+    },
+    "visual-tariff-palette-soc-history-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.05
+    },
+    "visual-tou-weekend-timeline-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.09
+    },
+    "visual-warning-parity-1.5.12.test.js": {
+      "pass": true,
+      "seconds": 0.68
+    },
+    "visual-widget-profiles-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.06
+    },
+    "visual-widget-refresh-1.5.4.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "voltage-ui-0.7.16.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "waf-continuity-1.2.3.test.js": {
+      "pass": true,
+      "seconds": 0.83
+    },
+    "strategy-settings-1.2.41.test.js": {
+      "pass": true,
+      "seconds": 126.35
+    },
+    "waf-presentation-1.2.40.test.js": {
+      "pass": true,
+      "seconds": 0.2
+    },
+    "waf-presentation-cadence-1.2.40.test.js": {
+      "pass": true,
+      "seconds": 0.21
+    },
+    "waf-peak-guard-1.2.40.test.js": {
+      "pass": true,
+      "seconds": 106.52
+    },
+    "widget-active-charge-forecast-1.5.10.test.js": {
+      "pass": true,
+      "seconds": 10.24
+    },
+    "widget-active-charge-integration-1.5.10.test.js": {
+      "pass": true,
+      "seconds": 1.83
+    },
+    "widget-compact-hours-1.5.9.test.js": {
+      "pass": true,
+      "seconds": 5.4
+    },
+    "widget-consolidation-1.5.7.test.js": {
+      "pass": true,
+      "seconds": 0.67
+    },
+    "widget-decision-1.2.14.test.js": {
+      "pass": true,
+      "seconds": 0.22
+    },
+    "widget-forced-charge-forecast-1.5.9.test.js": {
+      "pass": true,
+      "seconds": 2.54
+    },
+    "widget-forced-charge-integration-1.5.9.test.js": {
+      "pass": true,
+      "seconds": 1.59
+    },
+    "widget-insights-1.2.1.test.js": {
+      "pass": true,
+      "seconds": 1.24
+    },
+    "widget-insights-lifecycle-1.2.1.test.js": {
+      "pass": true,
+      "seconds": 0.07
+    },
+    "widget-language-bridge-1.5.9.test.js": {
+      "pass": true,
+      "seconds": 1.21
+    },
+    "widget-render-1.5.7.test.js": {
+      "pass": true,
+      "seconds": 1.51
+    },
+    "widget-soc-replanning-1.5.8.test.js": {
+      "pass": true,
+      "seconds": 19.42
+    },
+    "widget-translations-central-soc-1.5.9.test.js": {
+      "pass": true,
+      "seconds": 3.03
+    },
+    "widget-wide-scales-pv-reset-1.5.9.test.js": {
+      "pass": true,
+      "seconds": 4.29
+    },
+    "widget.test.js": {
+      "pass": true,
+      "seconds": 0.06
+    },
+    "waf-presentation-ui-1.2.40.test.js": {
+      "pass": true,
+      "seconds": 94.13
+    }
+  }
+}

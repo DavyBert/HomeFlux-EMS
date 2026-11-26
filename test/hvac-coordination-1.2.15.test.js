@@ -44,7 +44,7 @@ async function main(){
   now+=300000;a.inputUpdatedAt.grid=now;a.inputUpdatedAt.pv=now;a.flexiblePriorityState.nextEvaluationAt=0;await cycle(h);
   assert.equal(h.events.filter(e=>e.kind==='setpoint').length,3);
  });
- await check('Direct tariff changes bypass an active global timer for all configured devices and suppress automatic learning',async()=>{
+ await check('Direct tariff bypasses an active priority timer; simultaneous independent changes cannot yield attributed learning',async()=>{
   const extra={};for(let i=0;i<5;i++)extra[`hvac${i?i+1:''}DirectTariffEnabled`]=true;
   const h=await setup(5,extra),a=h.app;baseline(a);H.runtime(a).nextAt=now+300000;a.flexiblePriorityState.nextEvaluationAt=now+300000;
   await cycle(h);assert.equal(h.events.filter(e=>e.kind==='setpoint').length,5);assert.equal(H.runtime(a).observation,null);
@@ -58,7 +58,7 @@ async function main(){
   Object.assign(H.unit(a,0),{heat:1000,heatReview:false});await cycle(h);
   assert.equal(h.events.filter(e=>e.kind==='setpoint').length,4);
   const d=a.getExtraHvac(3).latestDecision;assert.equal(d.hvacAdmission.siteReservedW,1200);assert.equal(d.hvacEstimatedExtraImportW,1200);
-  assert.throws(()=>C.manualRequest(a,3),/gedeelde/);assert.throws(()=>C.manualRequest(a,0),/gedeelde/);
+  assert.throws(()=>C.manualRequest(a,3),/gedeelde/);assert.equal(C.manualRequest(a,0).manualPending,true);
  });
  await check('Shared zones never assume free additional load; unsafe source capacity, invalid parents and cycles are blocked',async()=>{
   const h=await setup(3,{hvacExtraGridBudgetEnabled:true,hvacExtraGridBudgetW:1000,hvacDirectTariffEnabled:true,hvac2DirectTariffEnabled:true,hvac2SharedPowerEnabled:true,hvac2SharedPowerWith:1}),a=h.app;
@@ -126,10 +126,10 @@ async function main(){
   Object.assign(H.unit(a,0),{heat:912,heatReview:false});H.persist(a);
   const r=await boot(new Map(h.store));assert.equal(r.app.getHvacInstanceSettings(1).hvacCoordination.StandbyTemperatureC,17);assert.equal(H.unit(r.app,0).heat,912);
  });
- await check('Manual learning queues one reliable independent step; connected EV, active boiler, short intervals and unstable baselines block it',async()=>{
+ await check('Manual learning queues one reliable independent step; connected EV, active boiler and unstable baselines block it',async()=>{
   const h=await setup(2,{hvacDirectTariffEnabled:true,hvac2DirectTariffEnabled:true,hvac2AutomaticControlEnabled:false}),a=h.app;baseline(a);
   assert.equal(C.manualRequest(a,0).manualPending,true);C.manualRequest(a,0);assert.equal(H.runtime(a).manualQueue.length,1);
-  a.setSetting('hvacControlIntervalMinutes',1);await cycle(h);assert.equal(H.runtime(a).observation,null);
+  a.setSetting('hvacControlIntervalMinutes',1);assert.equal(H.canBegin(a,0,now)?.interval,120000);await cycle(h);assert(H.runtime(a).observation);H.cancel(a,'Test stop');
   a.setSetting('hvacControlIntervalMinutes',5);a.boilerState.outputOn=true;await cycle(h);assert.equal(H.runtime(a).observation,null);a.boilerState.outputOn=false;
   // Retire the prior output to create an idle, observable manual step.
   a.lastPublishedHvacSetpoint=20;a.state.hvacRoomTemperatureC=21;Object.assign(H.unit(a,0),{setpoint:20,mode:'heat',powerOff:false});
@@ -150,13 +150,13 @@ async function main(){
   C.manualRequest(a,0);now+=310000;a.state.gridPowerW=400;a.inputUpdatedAt.grid=now;a.inputUpdatedAt.pv=now;baseline(a);await cycle(h);assert(H.runtime(a).observation);
   H.inputChanged(a,0,'fan',3);H.slowTick(a,now);assert.equal(H.runtime(a).observation,null);assert.equal(H.unit(a,0).heat,1000);assert(H.runtime(a).manualQueue.length);
  });
- await check('Automatic learning stays single-source; direct flags, queued manual work and real external changes prevent contaminated automatic results',async()=>{
+ await check('Automatic learning accepts direct control; queued manual work and independent changes prevent contaminated results',async()=>{
   const h=await setup(2),a=h.app;baseline(a);H.begin(a,0,{direction:'heat'},now);assert(H.runtime(a).observation);
   H.begin(a,1,{direction:'heat'},now);assert.equal(H.runtime(a).observation.index,0);
   H.inputChanged(a,1,'mode','cool');H.slowTick(a,now);assert.equal(H.runtime(a).observation,null);
-  a.setSetting('hvacDirectTariffEnabled',true);H.begin(a,0,{direction:'heat'},now);assert.equal(H.runtime(a).observation,null);
+  a.setSetting('hvacDirectTariffEnabled',true);H.begin(a,0,{direction:'heat'},now);assert(H.runtime(a).observation);H.cancel(a,'Test stop');
   a.setSetting('hvacDirectTariffEnabled',false);C.manualRequest(a,1);H.begin(a,0,{direction:'heat'},now);assert.equal(H.runtime(a).observation,null);
-  a.setSetting('evCount',1);a.inputSeen.ev.connected=true;a.state.evConnected=true;assert.equal(H.canBegin(a,1,now),null);
+  a.setSetting('evCount',1);a.setSetting('evEnabled',true);a.inputSeen.ev.connected=true;a.state.evConnected=true;assert.equal(H.canBegin(a,1,now),null);
  });
  await check('Known legacy PV units start together with their original half-degree steps; ongoing demand remains reserved',async()=>{
   const h=await setup(3,{hvacPermanentEnabled:false,hvac2PermanentEnabled:false,hvac3PermanentEnabled:false,hvacComfortMinC:22,hvac2ComfortMinC:22,hvac3ComfortMinC:22,hvacExtraGridBudgetEnabled:true,hvacExtraGridBudgetW:1300}),a=h.app;

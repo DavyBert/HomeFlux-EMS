@@ -39,7 +39,7 @@ function attempt(a,options={}){
 }
 async function main(){
  await check('A +10 W command is not physical evidence and does not blindly block with physical telemetry',()=>{
-  const {a}=fixture({batteryCount:4});a.state.lastTotalCommandW=10;assert(attempt(a,{battery:500}));assert.equal(H.unit(a,0).heatProvisionalW,900);assert.equal(H.unit(a,0).heat,null);
+  const {a}=fixture({batteryCount:4});a.state.lastTotalCommandW=10;assert(attempt(a,{battery:500}));assert.equal(H.unit(a,0).heatProvisionalW,900);assert.equal(H.unit(a,0).heat,900);
  });
  await check('Four active batteries and 350 W changing PV are corrected with the measured discharge/charge signs',()=>{
   const {a}=fixture({batteryCount:4});a.state.lastTotalCommandW=-2400;
@@ -116,10 +116,10 @@ async function main(){
   const {a}=fixture();assert(attempt(a));a.boilerState.outputOn=true;assert.equal(L.meter(a,now).reason,L.reasons.boiler);
  });
  await check('Confidence grows over three independent attempts, keeps heat/cool separate and survives restart',()=>{
-  const {a,store,settings}=fixture();settings[0].hvacDirection='auto';for(let n=1;n<=3;n++){assert(attempt(a));assert.equal(H.status(a,0).heatSamples,n);assert.equal(H.unit(a,0).heat,n===3?900:null);}
+  const {a,store,settings}=fixture();settings[0].hvacDirection='auto';for(let n=1;n<=3;n++){assert(attempt(a));assert.equal(H.status(a,0).heatSamples,n);assert.equal(H.unit(a,0).heat,900);}
   const saved=structuredClone(store.get('_hvacPermanent')),restart=fixture().a;restart.homey.settings.get=k=>k==='_hvacPermanent'?saved:null;delete restart.hvacPermanentRuntime;
   assert.equal(H.unit(restart,0).heat,900);assert.equal(H.status(restart,0).heatSamples,3);assert.equal(H.unit(restart,0).cool,null);
-  assert(attempt(a,{mode:'cool',power:700}));assert.equal(H.unit(a,0).heat,900);assert.equal(H.unit(a,0).cool,null);
+  assert(attempt(a,{mode:'cool',power:700}));assert.equal(H.unit(a,0).heat,900);assert.equal(H.unit(a,0).cool,700);
  });
  await check('A bad review does not destroy stored reliable power; retry later succeeds without a manual reset',()=>{
   const {a}=fixture();H.unit(a,0).heat=1100;H.recheck(a,0,'heat');assert(attempt(a,{power:50}));assert.equal(H.unit(a,0).heat,1100);
@@ -127,9 +127,8 @@ async function main(){
   assert(attempt(a,{power:1070}));assert.equal(H.unit(a,0).heat,1100);
   assert(attempt(a,{power:1060}));assert.equal(H.unit(a,0).heat,1060);assert.equal(H.unit(a,0).heatReview,false);
  });
- await check('Direct mode remains excluded from automatic learning, and one observation serves all ten channels',()=>{
-  const {a,settings}=fixture();settings[0].hvacCoordination.DirectTariffEnabled=true;reference(a);H.begin(a,0,{direction:'heat'},now);assert.equal(H.runtime(a).observation,null);
-  settings[0].hvacCoordination.DirectTariffEnabled=false;reference(a);H.begin(a,0,{direction:'heat'},now);const first=H.runtime(a).observation;assert(first);
+ await check('Direct mode permits an attributable start, and one observation serves all ten channels',()=>{
+  const {a,settings}=fixture();settings[0].hvacCoordination.DirectTariffEnabled=true;reference(a);H.begin(a,0,{direction:'heat'},now);const first=H.runtime(a).observation;assert(first);
   for(let i=1;i<10;i++)H.begin(a,i,{direction:'heat'},now);assert.equal(H.runtime(a).observation,first);
  });
  await check('Persistence is deduplicated, P1 never saves, and buffers stay capped for ten devices',()=>{

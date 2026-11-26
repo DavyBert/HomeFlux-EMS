@@ -1,4 +1,5 @@
 'use strict';
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -18,7 +19,7 @@ for(const locale of ['nl','en','fr','de','es']){
  assert.equal(note.split('\n').length,2,`1.5.4 ${locale} release notes must have two lines`);
  assert(note.includes('Visual Look'),locale);
  assert(note.toLowerCase().includes('widget'),locale);
- assert(readme.includes(note),`README and changelog mismatch: ${locale}`);
+ assert(readme.includes(changes[releaseVersion][locale]),`README and current changelog mismatch: ${locale}`);
 }
-assert.equal(require('../package.json').version,'1.5.4');
+assert.equal(require('../package.json').version,releaseVersion);
 console.log('PASS mobile visibility for graph/brightness checkboxes and 2-line Visual Look release notes in 5 languages');

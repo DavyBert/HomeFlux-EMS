@@ -217,7 +217,7 @@ async function main(){
   const h=await setup({hvacPeriodicHeatEnabled:true}),a=h.app;
   const baseline=a.getSettings();a.getHvacInstanceSettings=()=>{throw Error('meter predicates must not project HVAC settings');};
   assert(a.needsNonEvMeterContext(baseline));assert(a.needsSlowMeterContext(baseline));delete a.getHvacInstanceSettings;
-  H.runtime(a).observation={index:0,startAt:now,lastAt:now,endAt:now+300000};
+  H.runtime(a).observation={index:0,mode:'heat',points:[],spacing:10000,attempted:0,startAt:now,lastAt:now,endAt:now+300000};
   const settings=a.getSettings,ev=a.getEvInputSnapshot;a.getSettings=()=>{throw Error('P1 must not read full settings');};a.getEvInputSnapshot=()=>{throw Error('P1 must not scan EVs');};
   for(let n=1;n<=30;n++){now+=1000;H.observe(a,now);}
   assert(H.runtime(a).observation);assert.equal(H.runtime(a).observation.count,undefined);
@@ -357,7 +357,7 @@ async function main(){
   const h=await setup({hvacPhysicalGroup:'pump',hvac2PhysicalGroup:'pump',flexibleLoadPriorityOrder:['hvac2','hvac1']}),a=h.app;
   near(calc(a,0).setpointCommand,23);near(calc(a,1).setpointCommand,23);
  });
- await check('Learning reuses idle minute references and requires three independent heat/cool observations before trusting power',async()=>{
+ await check('Learning reuses idle minute references and uses a first safe heat/cool estimate and three independent observations for confidence',async()=>{
   for(const mode of ['heat','cool']) {
    const h=await setup(),a=h.app;
    for(let round=1;round<=3;round++){
@@ -367,32 +367,32 @@ async function main(){
     H.begin(a,0,{direction:mode},now);assert(H.runtime(a).observation);
     for(let n=1;n<=300;n++){now=start+n*1000;a.state.gridPowerW=1300;a.inputUpdatedAt.grid=now;a.inputUpdatedAt.pv=now;recordMinuteSample(a.evSessionDetection.houseHistory,1300,now);H.observe(a,now);if(n%60===0)H.slowTick(a,now);}
     H.finish(a,now);assert.equal(H.runtime(a).observation,null);assert.equal(H.status(a,0)[mode+'Samples'],round);
-    if(round<3){assert.equal(H.unit(a,0)[mode],null);near(H.unit(a,0)[mode+'ProvisionalW'],800);}
+    if(round<3){near(H.unit(a,0)[mode],800);near(H.unit(a,0)[mode+'ProvisionalW'],800);}
    }
    near(H.unit(a,0)[mode],800);assert.equal(H.status(a,0)[mode+'Status'],'Betrouwbaar');
    assert.equal(H.status(a,0)[`${mode==='heat'?'cool':'heat'}W`],null);
   }
  });
  await check('Learning rejects unknown EV connections and connected EVs without fresh measured idle current',async()=>{
-  const h=await setup({evCount:2}),a=h.app;assert(!H.evFree(a));
+  const h=await setup({evCount:2,evEnabled:true,ev2Enabled:true}),a=h.app;assert(!H.evFree(a));
   for(let i=0;i<2;i++){const input=i?a.getExtraEv(i):null;if(input){input.seen.connected=true;input.state.connected=false;}else{a.inputSeen.ev.connected=true;a.state.evConnected=false;}}
   assert(H.evFree(a));a.getExtraEv(1).state.connected=true;assert(!H.evFree(a));
-  H.runtime(a).observation={index:0,lastAt:now,endAt:now+300000};H.observe(a);H.slowTick(a);assert.equal(H.runtime(a).observation,null);
+  H.runtime(a).observation={index:0,mode:"heat",points:[],spacing:10000,attempted:0,startAt:now-60000,lastAt:now-10000,endAt:now+300000};H.observe(a);H.slowTick(a);assert.equal(H.runtime(a).observation,null);
  });
- await check('Short/unstable/missing/battery-contaminated learning is rejected without replacing stored power',async()=>{
+ await check('Short control intervals use an independent window; unstable, missing and battery-contaminated learning keeps prior power',async()=>{
   for(const scenario of ['short','unstable','gap','battery']) {
    const h=await setup(),a=h.app;H.unit(a,0).heat=900;H.unit(a,0).heatReview=true;
    const start=now;a.evSessionDetection.houseHistory=[];for(let m=-4;m<0;m++)for(let n=0;n<3;n++)recordMinuteSample(a.evSessionDetection.houseHistory,500,start+m*60000+n*1000);
    if(scenario==='short')a.setSetting('hvacControlIntervalMinutes',1);
    H.begin(a,0,{direction:'heat'},now);
-   if(scenario==='short'){assert.equal(H.runtime(a).observation,null);continue;}
+   if(scenario==='short'){assert.equal(H.runtime(a).observation.interval,120000);H.cancel(a,'Test stop');continue;}
    for(let n=1;n<=300;n++){now=start+n*1000;a.inputUpdatedAt.grid=now;a.inputUpdatedAt.pv=now;if(scenario==='battery'&&n===50){a.setSetting('batteryCount',1);a.state.lastTotalCommandW=1000;}
     if(scenario!=='gap'||n<50) {recordMinuteSample(a.evSessionDetection.houseHistory,scenario==='unstable'?(n%80<40?1000:3000):1300,now);H.observe(a,now);if(n%60===0)H.slowTick(a,now);}}
    H.finish(a,now);near(H.unit(a,0).heat,900);assert(H.unit(a,0).heatReview);assert.equal(H.runtime(a).observation,null);
   }
  });
  await check('An immediate correction cancels observation without delaying the correction; review creates no output',async()=>{
-  const h=await setup(),a=h.app;H.runtime(a).observation={index:0,lastAt:now,endAt:now+300000};
+  const h=await setup(),a=h.app;H.runtime(a).observation={index:0,mode:"heat",points:[],spacing:10000,attempted:0,startAt:now-60000,lastAt:now-10000,endAt:now+300000};
   a.getExtraHvac(1).lastPublishedSetpoint=25;const d=calc(a,1,false);near(d.setpointCommand,23);
   await a.publishHvacDecisionFor(1,d);assert.equal(H.runtime(a).observation,null);
   const before=H.runtime(a).nextAt;H.recheck(a,0,'both');assert.equal(H.runtime(a).nextAt,before);assert.equal(H.unit(a,0).setpoint,null);
@@ -432,7 +432,7 @@ async function main(){
   for(let m=-4;m<0;m++)for(let n=0;n<3;n++)recordMinuteSample(a.evSessionDetection.houseHistory,500,start+m*60000+n*1000);
   H.begin(a,0,{direction:'heat'},now);
   for(let n=1;n<=3600;n++){now=start+n*1000;a.state.gridPowerW=1300;a.inputUpdatedAt.grid=now;a.inputUpdatedAt.pv=now;recordMinuteSample(a.evSessionDetection.houseHistory,1300,now);H.observe(a,now);if(n%60===0)H.slowTick(a,now);}
-  assert(a.evSessionDetection.houseHistory.length<=40);assert.equal(H.unit(a,0).heat,null);near(H.unit(a,0).heatProvisionalW,800);assert.equal(H.status(a,0).heatSamples,1);assert.equal(H.runtime(a).observation,null);
+  assert(a.evSessionDetection.houseHistory.length<=40);near(H.unit(a,0).heat,800);near(H.unit(a,0).heatProvisionalW,800);assert.equal(H.status(a,0).heatSamples,1);assert.equal(H.runtime(a).observation,null);
  });
  const benchmark=[];
  for(const count of [0,10]) {

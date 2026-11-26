@@ -77,6 +77,7 @@ async function testStatusApi() {
     const second=await statusWidget.getStatus({homey,query:{visualSavings:'1'}});
     assert.strictEqual(second.tariffTimeline,response.tariffTimeline,'One-minute shared in-memory cache');
     brussels.touSchedule[7].rateId='piek';
+    app.widgetStatusSettingsRevision++; // simulate a Homey settings notification
     const changed=await statusWidget.getStatus({homey,query:{visualSavings:'1'}});
     assert.notStrictEqual(changed.tariffTimeline,response.tariffTimeline,'Config edit invalidates cache immediately');
     assert.equal(changed.tariffTimeline[2].className,'expensive');

@@ -1,4 +1,5 @@
 'use strict';
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 
 const assert = require('assert');
 const fs = require('fs');
@@ -16,7 +17,7 @@ const settingsTranslationEn = fs.readFileSync(path.join(root, 'settings', 'trans
 const flowActionIds = new Set(appJson.flow.actions.map(card => card.id));
 
 for (const manifest of [appJson, composeJson]) {
-  assert.equal(manifest.version, '1.5.1');
+  assert.equal(manifest.version, releaseVersion);
   assert.deepStrictEqual(manifest.api.getSettingsSnapshot, { method: 'GET', path: '/settings-snapshot' });
   assert.deepStrictEqual(manifest.api.simulatePlanning, { method: 'POST', path: '/planning/simulate' });
   assert.deepStrictEqual(manifest.api.getSavings, { method: 'GET', path: '/savings' });

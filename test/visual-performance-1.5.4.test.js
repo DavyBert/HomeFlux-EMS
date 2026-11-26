@@ -43,6 +43,7 @@ function snippet(text,begin,end){
   const later=await api.getStatus(query);
   assert.notStrictEqual(later.priceCurves,updated.priceCurves,'one-minute display cache must expire');
   app.getSettings=()=>({contractType:'fixed',timezone:'UTC'});
+  app.widgetStatusSettingsRevision++; // simulate an actual settings-cache update
   const changedZone=await api.getStatus(query);
   assert.notStrictEqual(changedZone.priceCurves,later.priceCurves,'timezone change must invalidate');
  }finally{Date.now=originalNow;}

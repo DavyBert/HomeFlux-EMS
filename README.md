@@ -12,6 +12,24 @@ Use the ⓘ icons in Settings for explanations. Existing and deprecated Flow car
 
 [Configuration and Flow cards](https://github.com/DavyBert/HomeFlux-EMS/discussions/3)
 
+### EMS-widget · Visual Look-profielen (1.5.4)
+
+De EMS-statuswidget heeft een keuze **Visual Look aan/uit** en **Profiel: Compact, Medium of Full**. Bewerk de drie profielen via **HomeFlux EMS → Instellingen → EMS-widget**: positie (pijlen), tonen/verbergen, standaard inklappen, achtergrond, kaarten en optionele onderdeelkleuren, apart voor licht/donker. Standaardkleuren, een kleurkiezer en eigen HEX zijn beschikbaar. Klik **Profiel opslaan**; open daarna het dashboard opnieuw.
+
+De drie profielen worden gezamenlijk opgeslagen onder de afzonderlijke private Homey-sleutel `_emsVisualWidgetProfilesV1`. Dit is **niet** onderdeel van `getSettings()` en triggert geen EMS-regel- of planningsupdate. Alle dashboardwidgets die hetzelfde profiel selecteren, gebruiken dezelfde configuratie. Klassieke tekstwidgetinstellingen blijven beschikbaar en ongewijzigd; de oudere afzonderlijke Visual Look-widget blijft voor bestaande dashboards bestaan. Bestaande per-widget opgeslagen Visual Look-indelingen worden niet automatisch overgenomen.
+
+## Release notes — 1.5.13
+
+**NL** — Handmatige nominale elektrische HVAC-vermogens voor verwarmen en koelen, met behoud van aangeleerde waarden. HVAC-leren kan ook bij directe sturing en geeft sneller een betrouwbare voorlopige schatting. Gedeelde HVAC-zones verstoren geen bronmeting en tellen eenmaal. Duidelijkere leerdiagnostiek. EV-metingen ongewijzigd. De EMS-statuswidget deelt een centrale statuscache tussen de klassieke en Visual Look-weergaven. Dit beperkt herhaalde statusberekeningen op meerdere dashboards, met afzonderlijke historie- en planningsupdates per widget.
+
+**EN** — Manual nominal electrical HVAC power for heating and cooling, retaining learned values. HVAC learning also works with direct control and provides a safe provisional estimate sooner. Shared HVAC zones do not reset source measurements and count once. Clearer learning diagnostics. EV measurements unchanged. The EMS Status widget shares a central status cache between classic and Visual Look views, reducing repeated status calculations across dashboards while retaining per-widget history and planning updates.
+
+**FR** — Puissances électriques nominales HVAC manuelles en chauffage et refroidissement, avec conservation des valeurs apprises. Apprentissage HVAC aussi en commande directe et estimation provisoire fiable plus rapide. Les zones HVAC partagées ne réinitialisent pas la mesure de la source et comptent une seule fois. Diagnostic d’apprentissage plus précis. Mesures EV inchangées. Le widget EMS Status partage un cache d’état central entre les vues classique et Visual Look, ce qui réduit les calculs répétés sur plusieurs tableaux de bord tout en conservant les mises à jour d’historique et de planification propres à chaque widget.
+
+**DE** — Manuelle elektrische HVAC-Nennleistungen für Heizen und Kühlen bei Erhalt gelernter Werte. HVAC-Lernen auch bei direkter Steuerung mit schnellerer zuverlässiger vorläufiger Schätzung. Gemeinsame HVAC-Zonen setzen die Quellenmessung nicht zurück und zählen einmal. Klarere Lerndiagnostik. EV-Messungen unverändert. Das EMS-Status-Widget nutzt einen zentralen Statuscache für die klassische und die Visual-Look-Ansicht. Dadurch werden wiederholte Statusberechnungen auf mehreren Dashboards reduziert, während Verlaufs- und Planungsupdates je Widget erhalten bleiben.
+
+**ES** — Potencias eléctricas nominales HVAC manuales para calefacción y refrigeración, conservando los valores aprendidos. Aprendizaje HVAC también con control directo y estimación provisional fiable más rápida. Las zonas HVAC compartidas no reinician la medición de la fuente y cuentan una sola vez. Diagnóstico de aprendizaje más claro. Mediciones EV sin cambios. El widget EMS Status comparte una caché de estado central entre las vistas clásica y Visual Look, lo que reduce los cálculos repetidos en varios paneles y mantiene las actualizaciones de historial y planificación de cada widget.
+
 ## Release notes — 1.5.10
 
 **NL** — De SOC-prognose van de EMS Status-widget volgt het actieve EMS-laadplan correct tijdens normaal, maximaal en geforceerd laden en berekent daarna het verdere verloop volgens de tariefregels.
@@ -205,11 +223,3 @@ Colores y transparencia por tema, con indicador «Externe EMS».
 **DE** — AutoTune: Alle Empfehlungen bieten jetzt automatische Verwaltung, sofortiges Anwenden oder keine weitere Prüfung. Verwaltete Parameter bleiben sichtbar und können wieder auf manuell gestellt werden.
 
 **ES** — AutoTune: todas las recomendaciones permiten gestión automática, aplicar ahora o dejar de comprobar. Los parámetros gestionados permanecen visibles y pueden volver al modo manual.
-
-
-### EMS-widget · Visual Look-profielen (1.5.4)
-
-De EMS-statuswidget heeft een keuze **Visual Look aan/uit** en **Profiel: Compact, Medium of Full**. Bewerk de drie profielen via **HomeFlux EMS → Instellingen → EMS-widget**: positie (pijlen), tonen/verbergen, standaard inklappen, achtergrond, kaarten en optionele onderdeelkleuren, apart voor licht/donker. Standaardkleuren, een kleurkiezer en eigen HEX zijn beschikbaar. Klik **Profiel opslaan**; open daarna het dashboard opnieuw.
-
-De drie profielen worden gezamenlijk opgeslagen onder de afzonderlijke private Homey-sleutel `_emsVisualWidgetProfilesV1`. Dit is **niet** onderdeel van `getSettings()` en triggert geen EMS-regel- of planningsupdate. Alle dashboardwidgets die hetzelfde profiel selecteren, gebruiken dezelfde configuratie. Klassieke tekstwidgetinstellingen blijven beschikbaar en ongewijzigd; de oudere afzonderlijke Visual Look-widget blijft voor bestaande dashboards bestaan. Bestaande per-widget opgeslagen Visual Look-indelingen worden niet automatisch overgenomen.
-

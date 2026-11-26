@@ -61,7 +61,7 @@ async function test(name,run){await run();checks++;console.log('PASS',name);}
   const first=await status(app),second=await status(app);assert.strictEqual(first.visualSavings,second.visualSavings);
   assert.equal(JSON.stringify(app.savings),before);
   now+=60001;const later=await status(app);assert.notStrictEqual(later.visualSavings,first.visualSavings);
-  app.settingsCache.evConsumptionKwhPer100Km=20;
+  app.setSetting('evConsumptionKwhPer100Km',20); // exercise the actual settings revision path
   const changed=await status(app);near(changed.visualSavings.evPeriods.month['1'].solar_km,64);
  });
  await test('EV aggregation failure cannot remove independently valid house periods or EMS status',async()=>{

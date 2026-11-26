@@ -1,4 +1,5 @@
 'use strict';
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -132,5 +133,5 @@ for (const lang of ['nl', 'en', 'fr', 'de', 'es']) {
 }
 assert(widgetHtml.includes('if(phaseWarning)content.appendChild(phaseWarning)'), 'phase warning must be outside optional decision section');
 assert(settingsHtml.includes("const phaseMonitoringOpen=q('panel-ems')"), 'reuse existing status timer on phase settings tab');
-assert.equal(require('../package.json').version, '1.5.1');
+assert.equal(require('../package.json').version, releaseVersion);
 console.log('PASS phase reception: no/partial/complete/stale/invalid samples, disabled guard, persistent widget, NL/EN/FR/DE/ES');

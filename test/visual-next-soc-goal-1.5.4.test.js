@@ -5,7 +5,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'../widgets/status/public/visual.html'),'utf8');
 const begin=html.indexOf('function firstUpcomingSocGoal(');
-const end=html.indexOf('function renderEnergyDay(){',begin);
+const end=html.indexOf('let chartFullWidth=',begin);
 assert(begin>=0&&end>begin,'SoC goal-selection helper must be present');
 const ctx=vm.createContext({Number,Array});
 vm.runInContext(html.slice(begin,end)+'\nthis.choose=firstUpcomingSocGoal;',ctx);

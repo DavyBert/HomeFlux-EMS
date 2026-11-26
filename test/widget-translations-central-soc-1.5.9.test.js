@@ -1,4 +1,5 @@
 'use strict';
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 process.env.TZ='Europe/Brussels';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),Module=require('node:module');
 const {JSDOM,VirtualConsole}=require('jsdom');
@@ -166,5 +167,5 @@ for(const [start,end,expected] of [["let normalizedTariffCache=null;", "function
  const at=html.indexOf(start);assert(at>=0);const region=html.slice(at,html.indexOf(end,at+start.length));
  assert.equal(createHash("sha256").update(region).digest("hex"),expected,start+" must match the validated source");
 }
-for(const name of ["app.json",".homeycompose/app.json","package.json","package-lock.json"])assert.equal(JSON.parse(fs.readFileSync(path.join(root,name))).version,"1.5.10");
+for(const name of ["app.json",".homeycompose/app.json","package.json","package-lock.json"])assert.equal(JSON.parse(fs.readFileSync(path.join(root,name))).version,releaseVersion);
 console.log("PASS validated forced-charge forecast, frozen tariff preprocessing, PV display and release versions");

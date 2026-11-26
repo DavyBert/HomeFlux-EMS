@@ -1,4 +1,7 @@
 'use strict';
+// Freeze both Date.now() and new Date() to the fixture ledger day.
+const NativeDate=Date,fixtureNow=Date.parse('2026-11-15T12:00:00+01:00');
+global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[fixtureNow]));}static now(){return fixtureNow;}};
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const fs = require('node:fs');
@@ -45,7 +48,7 @@ const homey = {app:{getSavingsStatus: (args)=>app.getSavingsStatus(args),localiz
   assert.equal(visual.startDate,'2026-10-17');
   assert.equal(visual.endDate,'2026-11-16');
   const fixture={day:one,week:seven,month:visual};
-  const file='/mnt/data/visual_154_rolling_historical_fixture.json';
+  const file=require('node:path').join(__dirname,'../validation/visual_154_rolling_historical_fixture.json');
   fs.writeFileSync(file,JSON.stringify(fixture));
   console.log('Historical 30d ledger, original Savings widget and Visual Look API match. fixture='+file);
 })().catch(e=>{console.error(e);process.exitCode=1});

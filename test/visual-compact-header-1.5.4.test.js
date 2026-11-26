@@ -1,4 +1,5 @@
 "use strict";
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -6,7 +7,7 @@ const root = path.resolve(__dirname,'..');
 const visual = fs.readFileSync(path.join(root,'widgets/status/public/visual.html'),'utf8');
 const index = fs.readFileSync(path.join(root,'widgets/status/public/index.html'),'utf8');
 const spec = require('../widgets/status/widget.compose.json');
-assert.equal(require('../app.json').version,'1.5.4');
+assert.equal(require('../app.json').version,releaseVersion);
 assert(!visual.includes('<header class="header">'),'Visual Look banner must not render');
 assert(!visual.includes('id="liveBadge"'),'old LIVE badge must not render');
 assert(!visual.includes("$('liveBadge')"),'old badge must not be accessed');

@@ -148,7 +148,7 @@ Module._load = originalLoad;
   }
   assert(fastSource.includes('evaluate(evaluationState, settings, new Date(now), this.controlContext,'),
     'fast path keeps prepared context and only adds an optional synchronous planner observer');
-  assert(appSource.includes("this.requestContextEvaluate(false, 'grid_context', 0, false, false)"));
+  assert(appSource.includes("this.requestContextEvaluate(false, 'grid_context', 0, false, false, inputSettings)"));
   assert(appSource.includes("this.requestContextEvaluate(false, 'pv_context', 0, false, false)"));
   assert(appSource.includes('this.controlRuntimeSettings || this.cachedRuntimeSettings'));
 }

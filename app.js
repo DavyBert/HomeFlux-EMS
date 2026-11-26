@@ -42,6 +42,7 @@ const savingsHistory = require('./lib/savings-history');
 const hvacPermanent = require('./lib/hvac-permanent');
 const hvacPresentation = require('./lib/hvac-presentation');
 const hvacCoordination = require('./lib/hvac-coordination');
+const hvacPowerConfig = require('./lib/hvac-power-config');
 const flowOutputKeepalive = require('./lib/flow-output-keepalive');
 const evSessionContinuity = require('./lib/ev-session-continuity');
 const phaseGuard = require('./lib/phase-guard');
@@ -477,6 +478,7 @@ class HomeFluxEmsApp extends Homey.App {
     await this.ensureDefaults();
     this.refreshSettingsCache();
     wafPresentation.loadPreferences(this);
+    hvacPowerConfig.load(this);
     const initialEfficiencySettings = this.getSettings();
     if (initialEfficiencySettings.optimizeMultiBatteryEfficiency
       && this.getBatteryCount(initialEfficiencySettings) >= 2
@@ -529,6 +531,11 @@ class HomeFluxEmsApp extends Homey.App {
     this.settingsListener = async key => {
       if (this.shuttingDown) return;
       try {
+        if (key === hvacPowerConfig.KEY) {
+          hvacPowerConfig.load(this);
+          this.requestContextEvaluate(true, 'hvac_power_config');
+          return;
+        }
         if (key === '_injectionLatch') return;
         if (key === '_visualWidgetLayoutsV1') return; // Widget ordering is presentation-only.
         if (key === '_emsVisualWidgetProfilesV1') return; // Shared visual presets: never touch EMS cache or planning.
@@ -815,12 +822,20 @@ class HomeFluxEmsApp extends Homey.App {
       this.nightForecastMedian = null; this.setSetting('_nightForecastHold', null);
     }
     if (!widgetPreference && !Object.is(this.settingsCache[key], nextValue)) this.invalidateEvPhysicalConfig(key);
+    // Presentation-only revision: no timer, read or change to the EMS settings cache.
+    if (this.widgetStatusSettingsRevision !== undefined && !Object.is(this.settingsCache[key], nextValue)) this.widgetStatusSettingsRevision = (this.widgetStatusSettingsRevision || 0) + 1;
     this.settingsCache[key] = nextValue;
     this.settingsCache.timezone = this.homey.clock.getTimezone() || 'UTC';
     this.recordDiagnosticSetting(key, this.settingsCache[key]);
   }
 
   setSetting(key, value) {
+    if (key === hvacPowerConfig.KEY) {
+      const config = hvacPowerConfig.normalize(value);
+      this.homey.settings.set(key, config);
+      hvacPowerConfig.load(this, config);
+      return;
+    }
     if (key === '_hvacPermanent' || key === '_evSessionContinuity') { this.homey.settings.set(key, value); return; }
     // Internal bookkeeping does not change the control settings. Actual engine
     // inputs still invalidate the memo through dependencies/context boundaries.
@@ -844,6 +859,7 @@ class HomeFluxEmsApp extends Homey.App {
     if (/^hvac/.test(String(key)) && this.settingsCache && !Object.is(this.settingsCache[key], value)) { this.hvacConfigRevision=(this.hvacConfigRevision||0)+1; hvacPermanent.cancel(this); }
     this.homey.settings.set(key, value);
     if (this.settingsCache && Object.prototype.hasOwnProperty.call(DEFAULTS, key)) {
+      if (this.widgetStatusSettingsRevision !== undefined && !Object.is(this.settingsCache[key], value)) this.widgetStatusSettingsRevision = (this.widgetStatusSettingsRevision || 0) + 1;
       this.settingsCache[key] = value;
       this.settingsCache.timezone = this.homey.clock.getTimezone() || 'UTC';
       this.recordDiagnosticSetting(key, value);
@@ -1198,7 +1214,10 @@ class HomeFluxEmsApp extends Homey.App {
 
   getEvDashboard(period = 'day') { return evDashboard.status(this, period); }
   setEvDashboard(body) { return evDashboard.submit(this, body); }
-  notifyEvDashboard() {
+  notifyEvDashboard(heartbeat = false) {
+    // A real EV dashboard change invalidates only an existing widget snapshot.
+    // The ordinary slow heartbeat must not force extra status builds.
+    if (!heartbeat && this.widgetStatusEvRevision !== undefined) this.widgetStatusEvRevision += 1;
     // One small app event; subscribers fetch cached state, never run control.
     try {
       const sent = this.homey.api?.realtime?.('homeflux.ev.changed', null);
@@ -1401,6 +1420,7 @@ class HomeFluxEmsApp extends Homey.App {
     // 194 individual Homey.get bridge round-trips. This is a read-only copy of
     // the RAM cache and does not run the EMS engine or rebuild planning.
     const settings = { ...this.getSettings(),
+      hvacPowerConfig: hvacPowerConfig.get(this),
       wafBatterySavingEnabled: this.wafPreferences?.wafBatterySavingEnabled ?? true,
       wafMinCheapMinutes: this.wafPreferences?.wafMinCheapMinutes ?? 90,
       wafColorsEnabled: this.wafPreferences?.wafColorsEnabled ?? true,
@@ -3781,7 +3801,7 @@ class HomeFluxEmsApp extends Homey.App {
     const at = Number(now) || Date.now();
     if (!this.isSlowHeartbeatDue(at, settings)) return false;
     this.lastSlowHeartbeatAt = at;
-    this.notifyEvDashboard();
+    this.notifyEvDashboard(true);
 
     this.refreshBatteryChargeSourcePresentation(settings, at);
 
@@ -17269,8 +17289,9 @@ class HomeFluxEmsApp extends Homey.App {
     return `SIMULATIE · ${batteryStatus}`;
   }
 
-  getPublicStatus() {
-    const storedSettings = this.getSettings();
+  getPublicStatus(storedSettings = this.getSettings()) {
+    // The status widget may supply its existing read-only settings snapshot.
+    // All other callers still obtain fresh settings on every invocation.
     // /status is polled every two seconds while the settings page is visible.
     // Reuse the last slow-loop runtime snapshot instead of rebuilding dynamic
     // tariffs and derived settings on every read-only status request.

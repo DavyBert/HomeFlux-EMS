@@ -1,0 +1,125 @@
+{
+  "historicalTests": [
+    {
+      "name": "ev-recording-audit-1.2.4.test.js",
+      "cause": "Oude verwachting over volledige stop van de siteboekhouding bij ontbrekende PV. De bestaande P1-fallback bewaart afzonderlijk onverdeelde netimport; EV-energie blijft onbekend van bron en zonder verzonnen EV-kosten. Exacte hoeveelheden en overige boekhouding worden gecontroleerd.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "injection-economics-ui-1.3.1.test.js",
+      "cause": "README miste de bestaande actuele release notes; bijgewerkt voor 1.5.13.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "injection-mode-1.3.1.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "injection-target-status-1.3.1.test.js",
+      "cause": "README miste de bestaande actuele release notes; bijgewerkt voor 1.5.13.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "localization-1.2.18.test.js",
+      "cause": "README miste de bestaande actuele release notes; bijgewerkt voor 1.5.13.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "performance-split-loop.test.js",
+      "cause": "Een broncontrole verwachtte de oude aanroep zonder het reeds bestaande settings-snapshotargument. De scheiding van snelle en trage regelkring blijft gecontroleerd.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "phase-reception-1.3.1.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "savings-p1-fallback-1.5.4.test.js",
+      "cause": "De fixture had een vaste boekhouddatum maar gebruikte de actuele systeemklok voor het dagbereik. De volledige testklok is nu vastgezet; financiële verwachtingen behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "settings-startup.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-compact-header-1.5.4.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-look-1.5.4.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-look-light-dark-1.5.4.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-look-single-status-1.5.4.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-mobile-transparency-release-1.5.4.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-next-soc-goal-1.5.4.test.js",
+      "cause": "De helper bestond, maar de eindmarker verwachtte renderEnergyDay() zonder het bestaande presentationOnly-argument. Alleen de extractiegrens aangepast; alle tijd- en SOC-asserties behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-savings-all-history-noev-1.5.4.test.js",
+      "cause": "Schreef uitvoer naar het niet bestaande vaste pad /mnt/data. Het uitvoerpad is nu relatief aan de meegeleverde validation-map.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "visual-savings-rolling-1.5.4.test.js",
+      "cause": "De dagfixture en systeemklok verschilden. De klok is vastgezet; alle vaste dag/week/maandbedragen blijven gecontroleerd. Exportpad relatief gemaakt.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "widget-insights-lifecycle-1.2.1.test.js",
+      "cause": "De testklok miste setTimeout/clearTimeout. Tijdelijke timeouts en intervallen worden nu afzonderlijk en correct gesimuleerd; alle polling-, herstel- en opruimasserties behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "widget-translations-central-soc-1.5.9.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    },
+    {
+      "name": "widget.test.js",
+      "cause": "Een oud vast versienummer verhinderde de featurecontroles. Nu worden alle verscheepte versiedeclaraties en vijf vertalingen van de actuele release gecontroleerd; bestaande featureasserties blijven behouden.",
+      "passedOn1513": true,
+      "passedOnUnmodified1512Runtime": true
+    }
+  ],
+  "appLogicChanged": false
+}

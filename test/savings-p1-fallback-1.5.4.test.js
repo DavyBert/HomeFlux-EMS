@@ -1,4 +1,7 @@
 'use strict';
+// Freeze both Date.now() and new Date() to the fixture ledger day.
+const NativeDate=Date,fixtureNow=new Date('2026-11-15T12:05:00+01:00').getTime();
+global.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[fixtureNow]));}static now(){return fixtureNow;}};
 const assert = require('node:assert/strict');
 const Module = require('node:module');
 const orig = Module._load;

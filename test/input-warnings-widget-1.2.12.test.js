@@ -84,7 +84,9 @@ async function main() {
     }
     const response = await api.getStatus({ homey: { app: a } });
     const { inputWarnings, priceCurves, ...unchanged } = response;
-    assert.deepEqual(unchanged, baseline, 'WAF, decision reasons, critical alerts and all existing fields are unchanged');
+    // The cached response is detached; structuredClone also normalizes the test
+    // clock's Date subclass to the same native Date used by the cached payload.
+    assert.deepEqual(unchanged, structuredClone(baseline), 'WAF, decision reasons, critical alerts and all existing fields are unchanged');
     assert.equal(JSON.stringify([a.state, a.latestResult, a.planningCache?.energyBudget]), before);
     assert.equal(h.timers.length, timerCount); assert.equal(forbiddenCalls, 0);
     assert.deepEqual(h.errors, []);

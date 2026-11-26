@@ -1,4 +1,5 @@
 'use strict';
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -57,9 +58,9 @@ function display(app, expected) {
       equal(widget.emsMode({ forcedMode: 'injection' }, Homey), value.title[lang], 'widget shows translated injection');
       equal(widget.emsMode({ forcedMode: 'auto' }, Homey), locale.widget.status.modeAuto, 'widget shows Auto after stop');
     }
-    equal(manifest.version, '1.5.1');
+    equal(manifest.version, releaseVersion);
     for (const file of ['package.json', '.homeycompose/app.json', 'package-lock.json'])
-      equal(JSON.parse(fs.readFileSync(path.join(root, file))).version, '1.5.1', file);
+      equal(JSON.parse(fs.readFileSync(path.join(root, file))).version, releaseVersion, file);
 
     stage = 'stage-0';
     // No implicit permission changes; a disabled selection succeeds as Auto,

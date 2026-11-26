@@ -1,4 +1,5 @@
 'use strict';
+const releaseVersion=require('./helpers/release-metadata.cjs')();
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,7 +12,7 @@ const lock=JSON.parse(fs.readFileSync(path.join(root,'package-lock.json')));
 const compose=JSON.parse(fs.readFileSync(path.join(root,'.homeycompose/app.json')));
 const visual=fs.readFileSync(path.join(root,'widgets/status/public/visual.html'),'utf8');
 const outer=fs.readFileSync(path.join(root,'widgets/status/public/index.html'),'utf8');
-for (const version of [manifest.version,pkg.version,lock.version,lock.packages[''].version,compose.version]) assert.equal(version,'1.5.4');
+for (const version of [manifest.version,pkg.version,lock.version,lock.packages[''].version,compose.version]) assert.equal(version,releaseVersion);
 assert.deepEqual(manifest.widgets.status,{...spec,id:'status'});
 const store=require('../lib/visual-widget-profiles');
 const show=spec.settings.find(x=>x.id==='visualLook');

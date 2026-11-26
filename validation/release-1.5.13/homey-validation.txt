@@ -1,0 +1,264 @@
+(node:5) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✓ Pre-processing app...
+Added FlowCard `battery_balance_warning` for type `triggers`
+Added FlowCard `battery_commands_updated` for type `triggers`
+Added FlowCard `battery_setpoint_calculated` for type `triggers`
+Added FlowCard `boiler_power_updated` for type `triggers`
+Added FlowCard `boiler_warmed_updated` for type `triggers`
+Added FlowCard `charge_plan_updated` for type `triggers`
+Added FlowCard `ems_status_changed` for type `triggers`
+Added FlowCard `ev_charge_current_updated_for` for type `triggers`
+Added FlowCard `ev_charge_current_updated_for_configured` for type `triggers`
+Added FlowCard `ev_charge_mode_updated_for` for type `triggers`
+Added FlowCard `ev_charge_mode_updated_for_configured` for type `triggers`
+Added FlowCard `ev_charging_allowed_updated_for` for type `triggers`
+Added FlowCard `ev_charging_allowed_updated_for_configured` for type `triggers`
+Added FlowCard `ev_target_cannot_be_reached` for type `triggers`
+Added FlowCard `ev1_charge_current_updated` for type `triggers`
+Added FlowCard `ev1_charge_mode_updated` for type `triggers`
+Added FlowCard `ev1_charging_allowed_updated` for type `triggers`
+Added FlowCard `ev2_charge_current_updated` for type `triggers`
+Added FlowCard `ev2_charge_mode_updated` for type `triggers`
+Added FlowCard `ev2_charging_allowed_updated` for type `triggers`
+Added FlowCard `ev3_charge_current_updated` for type `triggers`
+Added FlowCard `ev3_charge_mode_updated` for type `triggers`
+Added FlowCard `ev3_charging_allowed_updated` for type `triggers`
+Added FlowCard `ev4_charge_current_updated` for type `triggers`
+Added FlowCard `ev4_charge_mode_updated` for type `triggers`
+Added FlowCard `ev4_charging_allowed_updated` for type `triggers`
+Added FlowCard `external_ems_self_consumption_requested` for type `triggers`
+Added FlowCard `hvac_fan_updated_for` for type `triggers`
+Added FlowCard `hvac_fan_updated_for_configured` for type `triggers`
+Added FlowCard `hvac_mode_updated_for` for type `triggers`
+Added FlowCard `hvac_mode_updated_for_configured` for type `triggers`
+Added FlowCard `hvac_power_updated_for` for type `triggers`
+Added FlowCard `hvac_power_updated_for_configured` for type `triggers`
+Added FlowCard `hvac_setpoint_updated_for` for type `triggers`
+Added FlowCard `hvac_setpoint_updated_for_configured` for type `triggers`
+Added FlowCard `hvac1_fan_updated` for type `triggers`
+Added FlowCard `hvac1_mode_updated` for type `triggers`
+Added FlowCard `hvac1_power_updated` for type `triggers`
+Added FlowCard `hvac1_setpoint_updated` for type `triggers`
+Added FlowCard `hvac2_fan_updated` for type `triggers`
+Added FlowCard `hvac2_mode_updated` for type `triggers`
+Added FlowCard `hvac2_power_updated` for type `triggers`
+Added FlowCard `hvac2_setpoint_updated` for type `triggers`
+Added FlowCard `hvac3_fan_updated` for type `triggers`
+Added FlowCard `hvac3_mode_updated` for type `triggers`
+Added FlowCard `hvac3_power_updated` for type `triggers`
+Added FlowCard `hvac3_setpoint_updated` for type `triggers`
+Added FlowCard `hvac4_fan_updated` for type `triggers`
+Added FlowCard `hvac4_mode_updated` for type `triggers`
+Added FlowCard `hvac4_power_updated` for type `triggers`
+Added FlowCard `hvac4_setpoint_updated` for type `triggers`
+Added FlowCard `injection_started` for type `triggers`
+Added FlowCard `injection_stopped` for type `triggers`
+Added FlowCard `pv_power_limit_updated` for type `triggers`
+Added FlowCard `request_battery_soc_needed_for` for type `triggers`
+Added FlowCard `request_battery_soc_needed_for_configured` for type `triggers`
+Added FlowCard `request_battery1_soc_needed` for type `triggers`
+Added FlowCard `request_battery2_soc_needed` for type `triggers`
+Added FlowCard `request_battery3_soc_needed` for type `triggers`
+Added FlowCard `request_battery4_soc_needed` for type `triggers`
+Added FlowCard `request_battery5_soc_needed` for type `triggers`
+Added FlowCard `request_battery6_soc_needed` for type `triggers`
+Added FlowCard `request_battery7_soc_needed` for type `triggers`
+Added FlowCard `request_battery8_soc_needed` for type `triggers`
+Added FlowCard `request_ev_soc_needed_for` for type `triggers`
+Added FlowCard `request_ev_soc_needed_for_configured` for type `triggers`
+Added FlowCard `request_ev1_soc_needed` for type `triggers`
+Added FlowCard `request_ev2_soc_needed` for type `triggers`
+Added FlowCard `request_ev3_soc_needed` for type `triggers`
+Added FlowCard `request_ev4_soc_needed` for type `triggers`
+Added FlowCard `request_forecast_needed` for type `triggers`
+Added FlowCard `request_forecast_tomorrow_needed` for type `triggers`
+Added FlowCard `request_pv_power_needed` for type `triggers`
+Added FlowCard `split_command_battery_charge_mode_for` for type `triggers`
+Added FlowCard `split_command_battery_charge_mode_for_configured` for type `triggers`
+Added FlowCard `split_command_battery_charge_power_for` for type `triggers`
+Added FlowCard `split_command_battery_charge_power_for_configured` for type `triggers`
+Added FlowCard `split_command_battery_discharge_mode_for` for type `triggers`
+Added FlowCard `split_command_battery_discharge_mode_for_configured` for type `triggers`
+Added FlowCard `split_command_battery_discharge_power_for` for type `triggers`
+Added FlowCard `split_command_battery_discharge_power_for_configured` for type `triggers`
+Added FlowCard `split_command_battery1_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery1_charge_power` for type `triggers`
+Added FlowCard `split_command_battery1_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery1_discharge_power` for type `triggers`
+Added FlowCard `split_command_battery2_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery2_charge_power` for type `triggers`
+Added FlowCard `split_command_battery2_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery2_discharge_power` for type `triggers`
+Added FlowCard `split_command_battery3_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery3_charge_power` for type `triggers`
+Added FlowCard `split_command_battery3_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery3_discharge_power` for type `triggers`
+Added FlowCard `split_command_battery4_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery4_charge_power` for type `triggers`
+Added FlowCard `split_command_battery4_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery4_discharge_power` for type `triggers`
+Added FlowCard `split_command_battery5_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery5_charge_power` for type `triggers`
+Added FlowCard `split_command_battery5_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery5_discharge_power` for type `triggers`
+Added FlowCard `split_command_battery6_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery6_charge_power` for type `triggers`
+Added FlowCard `split_command_battery6_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery6_discharge_power` for type `triggers`
+Added FlowCard `split_command_battery7_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery7_charge_power` for type `triggers`
+Added FlowCard `split_command_battery7_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery7_discharge_power` for type `triggers`
+Added FlowCard `split_command_battery8_charge_mode` for type `triggers`
+Added FlowCard `split_command_battery8_charge_power` for type `triggers`
+Added FlowCard `split_command_battery8_discharge_mode` for type `triggers`
+Added FlowCard `split_command_battery8_discharge_power` for type `triggers`
+Added FlowCard `boiler_is_on` for type `conditions`
+Added FlowCard `boiler_is_warm` for type `conditions`
+Added FlowCard `ems_action_is` for type `conditions`
+Added FlowCard `ems_average_battery_soc_above` for type `conditions`
+Added FlowCard `ems_battery_state_is` for type `conditions`
+Added FlowCard `ems_control_is_enabled` for type `conditions`
+Added FlowCard `ems_current_tariff_is` for type `conditions`
+Added FlowCard `ems_mode_is` for type `conditions`
+Added FlowCard `ems_peak_guard_is_active` for type `conditions`
+Added FlowCard `ems_planning_phase_is` for type `conditions`
+Added FlowCard `ems_price_data_is_fresh` for type `conditions`
+Added FlowCard `ems_pv_power_above` for type `conditions`
+Added FlowCard `ev_charging_is_allowed` for type `conditions`
+Added FlowCard `ev_charging_is_allowed_configured` for type `conditions`
+Added FlowCard `ev_is_charging` for type `conditions`
+Added FlowCard `ev_is_charging_configured` for type `conditions`
+Added FlowCard `ev_is_connected` for type `conditions`
+Added FlowCard `ev_is_connected_configured` for type `conditions`
+Added FlowCard `ev_mode_is` for type `conditions`
+Added FlowCard `ev_mode_is_configured` for type `conditions`
+Added FlowCard `homey_energy_cheapest_block_now` for type `conditions`
+Added FlowCard `homey_energy_cheapest_now` for type `conditions`
+Added FlowCard `homey_energy_expensive_now` for type `conditions`
+Added FlowCard `hvac_is_active` for type `conditions`
+Added FlowCard `hvac_is_active_configured` for type `conditions`
+Added FlowCard `injection_is_active` for type `conditions`
+Added FlowCard `injection_is_allowed` for type `conditions`
+Added FlowCard `clear_ev_soc_deadline_override_for` for type `actions`
+Added FlowCard `clear_ev_soc_deadline_override_for_configured` for type `actions`
+Added FlowCard `clear_ev1_soc_deadline_override` for type `actions`
+Added FlowCard `clear_ev2_soc_deadline_override` for type `actions`
+Added FlowCard `clear_ev3_soc_deadline_override` for type `actions`
+Added FlowCard `clear_ev4_soc_deadline_override` for type `actions`
+Added FlowCard `end_ev_charging_session_for` for type `actions`
+Added FlowCard `end_ev_charging_session_for_configured` for type `actions`
+Added FlowCard `end_ev1_charging_session` for type `actions`
+Added FlowCard `end_ev2_charging_session` for type `actions`
+Added FlowCard `end_ev3_charging_session` for type `actions`
+Added FlowCard `end_ev4_charging_session` for type `actions`
+Added FlowCard `get_ems_status` for type `actions`
+Added FlowCard `get_savings_category` for type `actions`
+Added FlowCard `read_external_prices_json` for type `actions`
+Added FlowCard `read_external_prices_json_named` for type `actions`
+Added FlowCard `recalculate_now` for type `actions`
+Added FlowCard `refresh_homey_energy_prices` for type `actions`
+Added FlowCard `set_battery_soc` for type `actions`
+Added FlowCard `set_battery_soc_configured` for type `actions`
+Added FlowCard `set_current_feed_in_price` for type `actions`
+Added FlowCard `set_ev_energy_deadline_for` for type `actions`
+Added FlowCard `set_ev_energy_deadline_for_configured` for type `actions`
+Added FlowCard `set_ev_session_override_for` for type `actions`
+Added FlowCard `set_ev_session_override_for_configured` for type `actions`
+Added FlowCard `set_ev_soc_deadline_for` for type `actions`
+Added FlowCard `set_ev_soc_deadline_for_configured` for type `actions`
+Added FlowCard `set_ev_soc_for` for type `actions`
+Added FlowCard `set_ev_soc_for_configured` for type `actions`
+Added FlowCard `set_ev_status_for` for type `actions`
+Added FlowCard `set_ev_status_for_configured` for type `actions`
+Added FlowCard `set_ev1_energy_deadline` for type `actions`
+Added FlowCard `set_ev1_session_override` for type `actions`
+Added FlowCard `set_ev1_soc` for type `actions`
+Added FlowCard `set_ev1_soc_deadline` for type `actions`
+Added FlowCard `set_ev1_status` for type `actions`
+Added FlowCard `set_ev2_energy_deadline` for type `actions`
+Added FlowCard `set_ev2_session_override` for type `actions`
+Added FlowCard `set_ev2_soc` for type `actions`
+Added FlowCard `set_ev2_soc_deadline` for type `actions`
+Added FlowCard `set_ev2_status` for type `actions`
+Added FlowCard `set_ev3_energy_deadline` for type `actions`
+Added FlowCard `set_ev3_session_override` for type `actions`
+Added FlowCard `set_ev3_soc` for type `actions`
+Added FlowCard `set_ev3_soc_deadline` for type `actions`
+Added FlowCard `set_ev3_status` for type `actions`
+Added FlowCard `set_ev4_energy_deadline` for type `actions`
+Added FlowCard `set_ev4_session_override` for type `actions`
+Added FlowCard `set_ev4_soc` for type `actions`
+Added FlowCard `set_ev4_soc_deadline` for type `actions`
+Added FlowCard `set_ev4_status` for type `actions`
+Added FlowCard `set_exported_energy_today` for type `actions`
+Added FlowCard `set_external_electricity_price` for type `actions`
+Added FlowCard `set_external_electricity_price_curve` for type `actions`
+Added FlowCard `set_external_ems_setpoint` for type `actions`
+Added FlowCard `set_external_export_price` for type `actions`
+Added FlowCard `set_forced_mode` for type `actions`
+Added FlowCard `set_forecast_remaining` for type `actions`
+Added FlowCard `set_forecast_tomorrow` for type `actions`
+Added FlowCard `set_grid_power` for type `actions`
+Added FlowCard `set_grid_power_phases` for type `actions`
+Added FlowCard `set_hvac_automatic_control_for` for type `actions`
+Added FlowCard `set_hvac_automatic_control_for_configured` for type `actions`
+Added FlowCard `set_hvac_fan_speed_for` for type `actions`
+Added FlowCard `set_hvac_fan_speed_for_configured` for type `actions`
+Added FlowCard `set_hvac_mode_for` for type `actions`
+Added FlowCard `set_hvac_mode_for_configured` for type `actions`
+Added FlowCard `set_hvac_outdoor_temperature` for type `actions`
+Added FlowCard `set_hvac_room_temperature_for` for type `actions`
+Added FlowCard `set_hvac_room_temperature_for_configured` for type `actions`
+Added FlowCard `set_hvac_setpoint_for` for type `actions`
+Added FlowCard `set_hvac_setpoint_for_configured` for type `actions`
+Added FlowCard `set_hvac1_automatic_control` for type `actions`
+Added FlowCard `set_hvac1_fan_speed` for type `actions`
+Added FlowCard `set_hvac1_mode` for type `actions`
+Added FlowCard `set_hvac1_room_temperature` for type `actions`
+Added FlowCard `set_hvac1_setpoint` for type `actions`
+Added FlowCard `set_hvac2_automatic_control` for type `actions`
+Added FlowCard `set_hvac2_fan_speed` for type `actions`
+Added FlowCard `set_hvac2_mode` for type `actions`
+Added FlowCard `set_hvac2_room_temperature` for type `actions`
+Added FlowCard `set_hvac2_setpoint` for type `actions`
+Added FlowCard `set_hvac3_automatic_control` for type `actions`
+Added FlowCard `set_hvac3_fan_speed` for type `actions`
+Added FlowCard `set_hvac3_mode` for type `actions`
+Added FlowCard `set_hvac3_room_temperature` for type `actions`
+Added FlowCard `set_hvac3_setpoint` for type `actions`
+Added FlowCard `set_hvac4_automatic_control` for type `actions`
+Added FlowCard `set_hvac4_fan_speed` for type `actions`
+Added FlowCard `set_hvac4_mode` for type `actions`
+Added FlowCard `set_hvac4_room_temperature` for type `actions`
+Added FlowCard `set_hvac4_setpoint` for type `actions`
+Added FlowCard `set_imported_energy_today` for type `actions`
+Added FlowCard `set_pbth_electricity_price_curve` for type `actions`
+Added FlowCard `set_pv_power` for type `actions`
+Added FlowCard `set_sun_chance_forecast` for type `actions`
+Added FlowCard `start_injection` for type `actions`
+Added FlowCard `stop_injection` for type `actions`
+Added Driver `ems`
+Added Widget `ev`
+Added Widget `savings`
+Added Widget `status`
+Added Capability `alarm_ems_balance`
+Added Capability `alarm_ems_input`
+Added Capability `ems_action`
+Added Capability `ems_battery_command`
+Added Capability `ems_charge_plan`
+Added Capability `ems_control_mode`
+Added Capability `ems_control_owner`
+Added Capability `ems_ev_override`
+Added Capability `ems_ev_plan`
+Added Capability `ems_ev_status`
+Added Capability `ems_hvac_status`
+Added Capability `ems_override_active`
+Added Capability `ems_savings_today`
+Added Capability `ems_savings_total`
+Added Capability `ems_status`
+Added Capability `ems_tariff`
+✓ Validating app...
+Warning: using the homey:manager:api permission will require a more thorough review. It may take longer than usual to review your app.
+✓ App validated successfully against level `publish`

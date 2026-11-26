@@ -52,7 +52,7 @@ async function check(name,fn){const data=await fn();rows.push({name,...data});co
  await check('Phase conversion uses configured electrical settings at each completed interval',async()=>{const h=await fresh();await feedback(h,0,2300);await run(h,1800);h.app.setSetting('evPhases',3);await feedback(h,0,6900);await h.cards.get('set_grid_power').listener({power:7900});await run(h,1800);near(metric(h.app).kwh,4.6);return{energyKwh:metric(h.app).kwh};});
  // Characterize existing source prerequisites separately from the reported 0-A case.
  await check('Source prerequisite characterization: valid EV current with missing PV measurement',async()=>{const h=await fresh();await feedback(h,0,3600);h.app.inputSeen.pv=false;await run(h,60);near(metric(h.app)?.kwh??0,.06);near(metric(h.app)?.unknownKwh??0,.06);return{energyKwh:metric(h.app)?.kwh??null,unknownKwh:metric(h.app)?.unknownKwh??null,evDayPresent:Boolean(h.app.savings.today.ev)};});
- await check('Absent/stale P1 or PV preserves fresh EV energy as unknown without changing site Savings or battery inventory',async()=>{
+ await check('Absent/stale P1 or PV preserves EV energy as unknown; fresh P1 retains its independent unallocated import ledger',async()=>{
   const results=[];
   for(const mode of ['missing_grid','stale_grid','missing_pv','stale_pv','invalid_pv']){
    const h=await fresh();await feedback(h,0,3600);const originalDay=structuredClone(h.app.savings.today),inventory=JSON.stringify(h.app.savings.inventory);
@@ -68,9 +68,16 @@ async function check(name,fn){const data=await fn();rows.push({name,...data});co
    }
    const m=metric(h.app),{ev,...common}=h.app.savings.today;
    near(m.kwh,.12);near(m.unknownKwh,.12);near(m.missingSeconds,0);near(m.pvKwh+m.gridKwh+m.batteryKwh,0);
-   near(m.gridCost+m.solarValue+m.solarSavings,0);assert.deepEqual(common,originalDay);assert.equal(JSON.stringify(h.app.savings.inventory),inventory);
+   near(m.gridCost+m.solarValue+m.solarSavings,0);
+   // Since the P1-only fallback, a fresh grid meter may retain unallocated
+   // import even when PV cannot establish the EV source. EV prices and battery
+   // inventory must still remain untouched; assert the complete other ledger.
+   const fallback=['missing_pv','stale_pv','invalid_pv'].includes(mode);
+   near(common.unattributedGridKwh,fallback?4.6*120/3600:0);
+   near(common.unattributedGridCost,fallback?4.6*120/3600*.3:0);
+   assert.deepEqual({...common,unattributedGridKwh:0,unattributedGridCost:0},originalDay);assert.equal(JSON.stringify(h.app.savings.inventory),inventory);
    const record=csv(h.app);near(Number(record.ev_kwh),.12);near(Number(record.ev_unknown_kwh),.12);
-   results.push({mode,energyKwh:m.kwh,unknownKwh:m.unknownKwh,siteSavingsUnchanged:true});
+   results.push({mode,energyKwh:m.kwh,unknownKwh:m.unknownKwh,siteSavingsOutsideP1FallbackUnchanged:true});
   }return{conditions:results};
  });
  await check('Unknown source does not invent energy or feedback coverage for an unmeasured EV',async()=>{const h=await fresh();for(let i=0;i<120;i++){clock+=1000;h.app.inputSeen.pv=false;h.app.inputUpdatedAt.grid=clock;h.app.recordSavingsSample(clock);}near(metric(h.app).kwh,0);near(metric(h.app).missingSeconds,120);return{energyKwh:0,missingSeconds:120};});

@@ -10,7 +10,7 @@ function setup(lang='nl',layout=true){
  const add=dom.window.Element.prototype.addEventListener;
  dom.window.Element.prototype.addEventListener=function(...args){listeners++;return add.apply(this,args);};
  const t=createTranslator(JSON.parse(fs.readFileSync('settings/translations/'+lang+'.json')));
- const q=id=>doc.getElementById(id),ctx=vm.createContext({document:doc,q,rates:[{},{},{}],uiLanguage:lang==='nl'?'nl':'en',translateUiText:t,instanceStem:(kind,i)=>kind+(i===1?'':i),numeric,boolean,jsonArray:new Set()});
+ const q=id=>doc.getElementById(id),ctx=vm.createContext({hvacPowerUi:{refresh(){}},document:doc,q,rates:[{},{},{}],uiLanguage:lang==='nl'?'nl':'en',translateUiText:t,instanceStem:(kind,i)=>kind+(i===1?'':i),numeric,boolean,jsonArray:new Set()});
  if(layout)ctx.HomeFluxHvacSettings={update:(i,translate)=>ui.update(i,translate,doc)};
  vm.runInContext(extract('updateHvacInstanceUi'),ctx);vm.runInContext(extract('currentSettingValue'),ctx);
  const start=html.indexOf("        if(id==='hvacCoordination'){");const end=html.indexOf('        if (value === undefined',start);

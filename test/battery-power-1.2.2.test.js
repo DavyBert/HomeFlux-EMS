@@ -38,7 +38,7 @@ const rangeStart = html.indexOf('  const MAX_BATTERY_POWER_W');
 const rangeEnd = html.indexOf('  applyBatteryPowerInputRanges();',rangeStart) + '  applyBatteryPowerInputRanges();'.length;
 const validateStart = html.indexOf('  function validateNumericSettings()');
 const validateEnd = html.indexOf("  q('save').addEventListener",validateStart);
-const ui = vm.createContext({ q: element, numeric: new Set(), uiLanguage: 'en', translateUiText: text => text,
+const ui = vm.createContext({ hvacPowerUi:{validate:()=>null}, q: element, numeric: new Set(), uiLanguage: 'en', translateUiText: text => text,
   document: { querySelector: () => null }, window: { HomeFluxSunChance: sunChance, HomeFluxChargeStrategy: { validate: () => null } },
   configuredBatteryCount: () => 1, MAX_FLEX_INSTANCES: 4,
   instanceStem: (kind,i) => i===1 ? kind : kind+i });

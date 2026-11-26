@@ -2,7 +2,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const html=fs.readFileSync('settings/index.html','utf8'),widget=fs.readFileSync('widgets/status/public/index.html','utf8');
 const extract=(s,name)=>{const a=s.indexOf('function '+name+'(');assert(a>=0);const b=s.indexOf('\n  function ',a+12),c=s.indexOf('\n    function ',a+12);const end=Math.min(...[b,c].filter(x=>x>=0));return s.slice(a,end);};
-const stateCtx=vm.createContext({tr:(h,k,f)=>f,reasonText:s=>s});vm.runInContext(extract(widget,'hvacState'),stateCtx);
+const stateCtx=vm.createContext({hvacPowerUi:{refresh(){}},tr:(h,k,f)=>f,reasonText:s=>s});vm.runInContext(extract(widget,'hvacState'),stateCtx);
 const permanent={enabled:true,automaticControlEnabled:true,permanent:true,currentMode:'heat',reason:'HVAC direct · energievraag afbouwen'};
 assert.equal(stateCtx.hvacState({...permanent,copTargetActive:true},{}),'COP temperature target');
 assert.equal(stateCtx.hvacState(permanent,{}),'Permanent temperature control');
@@ -18,7 +18,7 @@ for(let i=1;i<=10;i++)for(const suffix of ['PeriodicHeatTargetC','CheapTargetC',
 for(let i=1;i<=10;i++)for(const suffix of ['DirectionTemperatureSource','OutdoorHeatingBelowC','OutdoorCoolingAboveC','PeriodicHeatEnabled','PeriodicHeatDays','PeriodicHeatHours','PeriodicHeatTargetC','OutdoorOffAboveEnabled','OutdoorOffAboveC','OutdoorOffAboveHysteresisC','OutdoorOffBelowHysteresisC','OutdoorNoIncreaseEnabled','OutdoorNoIncreaseAboveC','OutdoorOffEnabled','OutdoorOffBelowC','Name','PermanentEnabled','TariffEnabled','PvEnabled','Direction','CheapTargetC','NormalTargetC','ExpensiveTargetC','PvTargetC','AfterPvTargetC'])assert(ids.includes(`hvac${i===1?'':i}${suffix}`));
 function node(){return {checked:false,value:'',textContent:'',querySelector(){return this.label ||= node();},classList:{set:new Set(),toggle(n,b){if(b)this.set.add(n);else this.set.delete(n);},contains(n){return this.set.has(n);}}};}
 const nodes=new Map();const q=id=>{if(!nodes.has(id))nodes.set(id,node());return nodes.get(id);};
-const ctx=vm.createContext({q,rates:[{},{},{}],uiLanguage:'nl',translateUiText:s=>s,instanceStem:(kind,i)=>kind+(i===1?'':i)});vm.runInContext(extract(html,'updateHvacInstanceUi'),ctx);
+const ctx=vm.createContext({hvacPowerUi:{refresh(){}},q,rates:[{},{},{}],uiLanguage:'nl',translateUiText:s=>s,instanceStem:(kind,i)=>kind+(i===1?'':i)});vm.runInContext(extract(html,'updateHvacInstanceUi'),ctx);
 for(let i=1;i<=10;i++){const stem='hvac'+(i===1?'':i);q(stem+'CoolingOffsetC').value='2';q(stem+'TariffAutoModeEnabled').checked=true;}
 Object.assign(ctx,{boolean:new Set(),numeric:new Set(),jsonArray:new Set()});vm.runInContext(extract(html,'currentSettingValue'),ctx);
 // 1.2.15 keeps the visible per-device options in one compact persisted object.
@@ -116,7 +116,7 @@ class Element {
  appendChild(x){this.children.push(x);return x;}get firstChild(){return this.children[0];}setAttribute(k,v){this.attributes[k]=v;}
 }
 const content=new Element('div'),dom={getElementById:()=>content,createElement:t=>new Element(t),createElementNS:(ns,t)=>new Element(t)};
-const wctx=vm.createContext({document:dom,Date,Number,Math,String,renderPhaseReceptionWarning:()=>null,tr:(h,k,f)=>f,enabled:()=>false,batteryTimingText:()=>null,formatC:v=>`${Number(v).toFixed(1)} °C`});
+const wctx=vm.createContext({hvacPowerUi:{refresh(){}},document:dom,Date,Number,Math,String,renderPhaseReceptionWarning:()=>null,tr:(h,k,f)=>f,enabled:()=>false,batteryTimingText:()=>null,formatC:v=>`${Number(v).toFixed(1)} °C`});
 vm.runInContext(extract(widget,'section')+extract(widget,'hvacGoalValue')+extract(widget,'hvacGoalConfirmed'),wctx);
 const start=widget.indexOf('    function renderStatus('),end=widget.indexOf('    async function onHomeyReady(',start);vm.runInContext(widget.slice(start,end),wctx);
 const hvacs=Array.from({length:10},(_,i)=>({instance:i+1,name:'A very long name '+i,enabled:true,mode:'heat',outputMode:'heat',direction:'auto',learning:{publishedSetpointC:i===9?null:21},outputSetpointC:null,roomTemperatureC:i===9?null:20,waiting:i===2,energySource:i===1?'pv':'tariff'}));
