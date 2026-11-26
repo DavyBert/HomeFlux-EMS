@@ -23,9 +23,9 @@
     }
   },
   {
-    "name": "Morning restart and explicit dark-night continuation stay on today",
+    "name": "Morning restart targets today; an expired dark night can no longer hold yesterday’s phase",
     "morningTargetDay": "today",
-    "observedDarkNightTargetDay": "today"
+    "eveningTargetDay": "tomorrow"
   },
   {
     "name": "Actual PV start returns to existing day forecast and sunset debounce",

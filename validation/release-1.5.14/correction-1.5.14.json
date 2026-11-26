@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Visual HVAC: heat feedback wins over OFF output",
+    "pass": true
+  },
+  {
+    "name": "Visual HVAC: OFF feedback wins over heat output",
+    "pass": true
+  },
+  {
+    "name": "Visual EV: permission without measured charging is waiting",
+    "pass": true
+  },
+  {
+    "name": "Visual EV: measured charging survives STOP output",
+    "pass": true
+  },
+  {
+    "name": "HVAC: ignored OFF retains power reservation before newer feedback",
+    "pass": true
+  },
+  {
+    "name": "HVAC: ignored OFF retries with identical refreshed feedback",
+    "pass": true
+  }
+]

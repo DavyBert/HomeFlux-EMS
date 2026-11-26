@@ -28,9 +28,9 @@
   },
   "microbenchmark": {
     "iterations": 10000,
-    "elapsedMs": 32.005456000000095,
-    "cpuMs": 72.441,
-    "allocatedHeapDeltaBytes": -10316496,
+    "elapsedMs": 32.39510799999994,
+    "cpuMs": 72.764,
+    "allocatedHeapDeltaBytes": -10414416,
     "retainedHeapDeltaBytes": null,
     "note": "Node container microbenchmark; heap delta includes temporary allocations/GC, not retained Homey memory or device CPU percentage."
   }

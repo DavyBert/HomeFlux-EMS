@@ -2,6 +2,7 @@
 
 const { localDateTimeUtcMs, inferIntervalMinutes } = require('../../lib/homey-energy');
 const inputWarnings = require('../../lib/input-warnings');
+const deviceStatus = require('../../lib/widget-device-status');
 const { batteryPowerLimits } = require('../../lib/ems-engine');
 const { buildWidgetTouTimeline, widgetTouSignature } = require('../../lib/widget-tou-timeline');
 const { shiftKey, createHistoryCache } = require('../../lib/savings-history');
@@ -44,7 +45,7 @@ function statusSignals(app) {
     app.externalEnergy2?.slots, app.externalEnergy2?.curveUpdatedAt,
     plan, plan?.rows, app.planningCache?.lastCalculatedAt,
     tariff?.rateId, tariff?.className, Number(tariff?.nextAt) || 0,
-    Boolean(app.latestResult?.safetySocRecoveryActive), Boolean(app.balanceMonitor?.warningActive)];
+    Boolean(app.latestResult?.safetySocRecoveryActive), Boolean(app.balanceMonitor?.warningActive), ...deviceStatus.signals(app)];
 }
 
 // Only watch receipts for warnings that were actually present in the snapshot.
@@ -81,7 +82,7 @@ function getSharedStatus(app, now) {
     && app.getGridFreshness?.(saved.settings, now)?.fresh === saved.gridFresh
     && !saved.warningReceipts.some(([id, receipt]) => !Object.is(receipt, warningReceipt(app, id)))) return saved;
   const settings = app.getSettings();
-  const status = app.getPublicStatus(settings);
+  const status = deviceStatus.project(app.getPublicStatus(settings));
   status.inputWarnings = inputWarnings.collect(app, status, settings, now);
   const next = { at: now, settings, status: immutableCopy(status),
     signals: statusSignals(app), gridFresh: app.getGridFreshness?.(settings, now)?.fresh,

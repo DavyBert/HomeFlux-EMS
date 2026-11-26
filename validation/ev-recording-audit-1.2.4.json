@@ -1,5 +1,5 @@
 {
-  "sourceRoot": "/workspace/scratch/d3d6234352ff/candidate",
+  "sourceRoot": "/workspace/scratch/9bde03f45d6d/HomeFlux-EMS",
   "passed": 21,
   "scenarios": [
     {
@@ -94,37 +94,37 @@
       "evDayPresent": true
     },
     {
-      "name": "Absent/stale P1 or PV preserves fresh EV energy as unknown without changing site Savings or battery inventory",
+      "name": "Absent/stale P1 or PV preserves EV energy as unknown; fresh P1 retains its independent unallocated import ledger",
       "conditions": [
         {
           "mode": "missing_grid",
           "energyKwh": 0.12000000000000009,
           "unknownKwh": 0.12000000000000009,
-          "siteSavingsUnchanged": true
+          "siteSavingsOutsideP1FallbackUnchanged": true
         },
         {
           "mode": "stale_grid",
           "energyKwh": 0.12000000000000009,
           "unknownKwh": 0.12000000000000009,
-          "siteSavingsUnchanged": true
+          "siteSavingsOutsideP1FallbackUnchanged": true
         },
         {
           "mode": "missing_pv",
           "energyKwh": 0.12000000000000009,
           "unknownKwh": 0.12000000000000009,
-          "siteSavingsUnchanged": true
+          "siteSavingsOutsideP1FallbackUnchanged": true
         },
         {
           "mode": "stale_pv",
           "energyKwh": 0.12000000000000009,
           "unknownKwh": 0.12000000000000009,
-          "siteSavingsUnchanged": true
+          "siteSavingsOutsideP1FallbackUnchanged": true
         },
         {
           "mode": "invalid_pv",
           "energyKwh": 0.12000000000000009,
           "unknownKwh": 0.12000000000000009,
-          "siteSavingsUnchanged": true
+          "siteSavingsOutsideP1FallbackUnchanged": true
         }
       ]
     },

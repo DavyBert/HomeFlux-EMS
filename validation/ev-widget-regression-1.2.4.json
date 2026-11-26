@@ -9,17 +9,17 @@
       10,
       8
     ],
-    "elapsedMs": 344.1961449999999,
-    "cpuMs": 484.323,
-    "retainedHeapDeltaBytes": 334400,
+    "elapsedMs": 415.03889200000003,
+    "cpuMs": 586.596,
+    "retainedHeapDeltaBytes": 282344,
     "extraContexts": 1,
     "extraFlexibleWrites": 0,
     "counts": {
       "gridInputs": 1603,
       "fastEvaluations": 1603,
       "contextEvaluations": 20,
-      "planningCalculations": 1,
-      "widgetEnergyBudgetCalculations": 1
+      "planningCalculations": 0,
+      "widgetEnergyBudgetCalculations": 0
     }
   }
 }

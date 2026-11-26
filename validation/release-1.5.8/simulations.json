@@ -6,7 +6,7 @@
       "start": "2026-11-16T17:00:00+01:00",
       "startSoc": 93.3,
       "contract": "tou",
-      "forecastMs": 34.761043,
+      "forecastMs": 34.13878500000001,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -2943,6 +2943,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -10045,7 +10046,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 20,
       "contract": "tou",
-      "forecastMs": 34.38741499999992,
+      "forecastMs": 77.083977,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -12382,6 +12383,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -18224,7 +18226,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 20,
       "contract": "tou",
-      "forecastMs": 34.83474100000012,
+      "forecastMs": 46.59783800000014,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -20561,6 +20563,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -26403,7 +26406,7 @@
       "start": "2026-11-21T16:00:00+01:00",
       "startSoc": 65,
       "contract": "tou",
-      "forecastMs": 45.763028000000304,
+      "forecastMs": 43.5922859999996,
       "comparisons": [
         {
           "at": "2026-11-21T16:00:00.000Z",
@@ -29474,6 +29477,7 @@
             "end": 1795327200000,
             "powerKw": 0.08,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -36339,7 +36343,7 @@
       "start": "2026-11-16T01:00:00+01:00",
       "startSoc": 35,
       "contract": "dynamic_hour",
-      "forecastMs": 50.13039000000026,
+      "forecastMs": 47.359324000000015,
       "comparisons": [
         {
           "at": "2026-11-16T06:00:00.000Z",
@@ -43041,7 +43045,7 @@
       "start": "2026-11-16T01:00:00+01:00",
       "startSoc": 14,
       "contract": "dynamic_quarter",
-      "forecastMs": 82.71700299999975,
+      "forecastMs": 78.77883999999995,
       "comparisons": [
         {
           "at": "2026-11-16T06:00:00.000Z",
@@ -50907,7 +50911,7 @@
       "start": "2026-11-16T01:00:00+01:00",
       "startSoc": 18,
       "contract": "dynamic_quarter",
-      "forecastMs": 108.643419,
+      "forecastMs": 145.02614499999981,
       "comparisons": [
         {
           "at": "2026-11-16T06:00:00.000Z",
@@ -58791,7 +58795,7 @@
       "start": "2026-11-16T01:00:00+01:00",
       "startSoc": 35,
       "contract": "dynamic_hour",
-      "forecastMs": 39.117835000000014,
+      "forecastMs": 39.83217000000059,
       "comparisons": [
         {
           "at": "2026-11-16T06:00:00.000Z",
@@ -65393,7 +65397,7 @@
       "start": "2026-11-16T07:00:00+01:00",
       "startSoc": 30,
       "contract": "tou",
-      "forecastMs": 53.943803999999545,
+      "forecastMs": 83.12360499999886,
       "comparisons": [
         {
           "at": "2026-11-16T16:00:00.000Z",
@@ -69544,6 +69548,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -78301,7 +78306,7 @@
       "start": "2026-11-16T06:00:00+01:00",
       "startSoc": 85,
       "contract": "tou",
-      "forecastMs": 18.88346100000126,
+      "forecastMs": 19.35547199999928,
       "comparisons": [
         {
           "at": "2026-11-16T06:00:00.000Z",
@@ -79678,6 +79683,7 @@
             "end": 1794808800000,
             "powerKw": 0.4,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -83144,7 +83150,7 @@
       "start": "2026-03-28T17:00:00+01:00",
       "startSoc": 80,
       "contract": "tou",
-      "forecastMs": 38.12421499999982,
+      "forecastMs": 37.017910000000484,
       "comparisons": [
         {
           "at": "2026-03-29T05:00:00.000Z",
@@ -85961,6 +85967,7 @@
             "end": 1774760400000,
             "powerKw": 0.08,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -92247,7 +92254,7 @@
       "start": "2026-10-24T17:00:00+02:00",
       "startSoc": 80,
       "contract": "tou",
-      "forecastMs": 38.1728779999994,
+      "forecastMs": 40.91712600000028,
       "comparisons": [
         {
           "at": "2026-10-25T06:00:00.000Z",
@@ -95304,6 +95311,7 @@
             "end": 1792908000000,
             "powerKw": 0.05714285714285715,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -102217,7 +102225,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 35,
       "contract": "fixed",
-      "forecastMs": 44.02483299999949,
+      "forecastMs": 61.59819900000002,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -104554,6 +104562,7 @@
             "end": 1795039200000,
             "powerKw": 0.00816326530612245,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -109543,7 +109552,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 20,
       "contract": "tou",
-      "forecastMs": 37.76205699999991,
+      "forecastMs": 39.158964000000196,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -111880,6 +111889,7 @@
             "end": 1794873600000,
             "powerKw": 0.13333333333333333,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -117938,7 +117948,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 35,
       "contract": "tou",
-      "forecastMs": 36.02022500000021,
+      "forecastMs": 35.40417100000013,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -120275,6 +120285,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -125463,7 +125474,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 35,
       "contract": "tou",
-      "forecastMs": 36.495842999998786,
+      "forecastMs": 46.536152000000584,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -127800,6 +127811,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -132988,7 +133000,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 35,
       "contract": "tou",
-      "forecastMs": 41.87665600000037,
+      "forecastMs": 48.39947200000097,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -135325,6 +135337,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -141167,7 +141180,7 @@
       "start": "2026-11-16T22:00:00+01:00",
       "startSoc": 35,
       "contract": "tou",
-      "forecastMs": 36.84022600000026,
+      "forecastMs": 34.86985900000218,
       "comparisons": [
         {
           "at": "2026-11-17T06:00:00.000Z",
@@ -143504,6 +143517,7 @@
             "end": 1794895200000,
             "powerKw": 0.06666666666666667,
             "energyKwh": 0.4,
+            "targetSoc": 95,
             "confirmed": true
           }
         ],
@@ -149346,7 +149360,7 @@
       "start": "2026-11-16T15:00:00+01:00",
       "startSoc": 30,
       "contract": "dynamic_quarter",
-      "forecastMs": 98.73306700000103,
+      "forecastMs": 109.11862800000017,
       "comparisons": [
         {
           "at": "2026-11-16T16:00:00.000Z",

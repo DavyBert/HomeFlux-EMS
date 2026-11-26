@@ -5,17 +5,17 @@
     {
       "configured": 0,
       "passes": 100,
-      "cpuMs": 228.411,
-      "wallMs": 226.33481500000016,
-      "retainedHeapDeltaBytes": 5808,
+      "cpuMs": 12.147,
+      "wallMs": 6.491451000000097,
+      "retainedHeapDeltaBytes": 5440520,
       "learningActive": false
     },
     {
       "configured": 10,
       "passes": 100,
-      "cpuMs": 3444.438,
-      "wallMs": 3316.409096000001,
-      "retainedHeapDeltaBytes": -18661848,
+      "cpuMs": 242.803,
+      "wallMs": 184.92999699999973,
+      "retainedHeapDeltaBytes": 2198392,
       "learningActive": false
     }
   ]

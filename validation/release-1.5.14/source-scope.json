@@ -1,0 +1,32 @@
+{
+  "changed": [
+    "package.json",
+    ".homeychangelog.json",
+    "app.json",
+    "README.md",
+    "package-lock.json",
+    "app.js",
+    "lib/hvac-coordination.js",
+    "lib/phase-guard.js",
+    "lib/hvac-permanent.js",
+    ".homeycompose/app.json",
+    "locales/es.json",
+    "locales/fr.json",
+    "locales/nl.json",
+    "locales/de.json",
+    "locales/en.json",
+    "widgets/status/api.js",
+    "widgets/status/public/index.html",
+    "widgets/status/public/visual.html"
+  ],
+  "added": [
+    "lib/widget-device-status.js",
+    "lib/hvac-feedback.js",
+    "test/widget-device-dom-1.5.14.test.js",
+    "test/device-status-1.5.14.test.js",
+    "test/ev-control-isolation-1.5.14.test.js",
+    "test/widget-device-status-1.5.14.test.js",
+    "test/hvac-confirmation-1.5.14.test.js",
+    "test/widget-status-performance-1.5.14.cjs"
+  ]
+}

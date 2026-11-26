@@ -1,0 +1,32 @@
+[
+  {
+    "name": "Visual HVAC: heat feedback wins over OFF output",
+    "pass": false,
+    "error": "Expected values to be strictly equal:\n\n'off' !== 'heat'\n"
+  },
+  {
+    "name": "Visual HVAC: OFF feedback wins over heat output",
+    "pass": false,
+    "error": "Expected values to be strictly equal:\n\n'heat' !== 'off'\n"
+  },
+  {
+    "name": "Visual EV: permission without measured charging is waiting",
+    "pass": false,
+    "error": "Expected \"actual\" to be strictly unequal to:\n\n'laden'"
+  },
+  {
+    "name": "Visual EV: measured charging survives STOP output",
+    "pass": false,
+    "error": "Expected values to be strictly equal:\n\n'gepland' !== 'laden'\n"
+  },
+  {
+    "name": "HVAC: ignored OFF retains power reservation before newer feedback",
+    "pass": false,
+    "error": "Expected values to be strictly equal:\n\n0 !== 1\n"
+  },
+  {
+    "name": "HVAC: ignored OFF retries with identical refreshed feedback",
+    "pass": false,
+    "error": "Expected values to be strictly equal:\n\n1 !== 2\n"
+  }
+]

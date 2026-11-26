@@ -23,8 +23,8 @@
     "planBuilds": 1,
     "planReuses": 1023,
     "portfolioCalculations": 1062,
-    "cpuMs": 4395.046,
-    "wallMs": 4519.944407999999
+    "cpuMs": 4801.95,
+    "wallMs": 4241.83643
   },
   {
     "name": "Gerrit SoC: same production decisions",
@@ -50,8 +50,8 @@
     "planBuilds": 1,
     "planReuses": 1021,
     "portfolioCalculations": 1062,
-    "cpuMs": 5657.956,
-    "wallMs": 5665.728676000001
+    "cpuMs": 6405.026,
+    "wallMs": 5595.690583999999
   },
   {
     "name": "Midnight and 1-second inputs reuse EV plan",

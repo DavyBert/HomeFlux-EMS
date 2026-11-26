@@ -1,0 +1,20 @@
+{
+  ".homeycompose/flow": {
+    "files": 238,
+    "changed": []
+  },
+  ".homeycompose/capabilities": {
+    "files": 16,
+    "changed": []
+  },
+  "settings": {
+    "files": 22,
+    "changed": []
+  },
+  "manifestsExceptVersionIdentical": true,
+  "existingLocaleKeysUnchanged": true,
+  "energyEngineAndEvPhaseWafUnchanged": true,
+  "sharedPhaseGuardEvReductionBranchUnchanged": true,
+  "inputZipSha256": "9562afa96f899de319229f0fc563c2dae11c03b1dbed905e38ecd9941fa8a583",
+  "node": "22.23.5"
+}

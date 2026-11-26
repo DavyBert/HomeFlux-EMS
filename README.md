@@ -18,6 +18,8 @@ De EMS-statuswidget heeft een keuze **Visual Look aan/uit** en **Profiel: Compac
 
 De drie profielen worden gezamenlijk opgeslagen onder de afzonderlijke private Homey-sleutel `_emsVisualWidgetProfilesV1`. Dit is **niet** onderdeel van `getSettings()` en triggert geen EMS-regel- of planningsupdate. Alle dashboardwidgets die hetzelfde profiel selecteren, gebruiken dezelfde configuratie. Klassieke tekstwidgetinstellingen blijven beschikbaar en ongewijzigd; de oudere afzonderlijke Visual Look-widget blijft voor bestaande dashboards bestaan. Bestaande per-widget opgeslagen Visual Look-indelingen worden niet automatisch overgenomen.
 
+Tik op een HVAC- of EV-kaart voor alle status-, planning- en bevestigingsdetails. De compacte kaarten behouden hun bestaande indeling. Een gestreept accent toont een nog niet bevestigde HVAC-opdracht of een afwijking tussen EV-laadrecht en gemeten activiteit. Alleen bevestigde PV-werking krijgt een groen accent. De EV-regelkring is ongewijzigd.
+
 ## Release notes — 1.5.13
 
 **NL** — Handmatige nominale elektrische HVAC-vermogens voor verwarmen en koelen, met behoud van aangeleerde waarden. HVAC-leren kan ook bij directe sturing en geeft sneller een betrouwbare voorlopige schatting. Gedeelde HVAC-zones verstoren geen bronmeting en tellen eenmaal. Duidelijkere leerdiagnostiek. EV-metingen ongewijzigd. De EMS-statuswidget deelt een centrale statuscache tussen de klassieke en Visual Look-weergaven. Dit beperkt herhaalde statusberekeningen op meerdere dashboards, met afzonderlijke historie- en planningsupdates per widget.
@@ -223,3 +225,15 @@ Colores y transparencia por tema, con indicador «Externe EMS».
 **DE** — AutoTune: Alle Empfehlungen bieten jetzt automatische Verwaltung, sofortiges Anwenden oder keine weitere Prüfung. Verwaltete Parameter bleiben sichtbar und können wieder auf manuell gestellt werden.
 
 **ES** — AutoTune: todas las recomendaciones permiten gestión automática, aplicar ahora o dejar de comprobar. Los parámetros gestionados permanecen visibles y pueden volver al modo manual.
+
+## Release notes — 1.5.14
+
+**NL** — HVAC-status volgt toestelfeedback en onderscheidt gevraagde, uitgestuurde en bevestigde toestand. Begrensde herhaalcommando’s bij niet-bevestigde HVAC-aan/uit-sturing; actieve HVAC-reservering blijft behouden tijdens uitschakeling. Visual Look toont permanente sturing, PV-voeding en extra HVAC-/EV-details. EV-laadstatus volgt gemeten activiteit; EV-regeling ongewijzigd. Betekenisvolle statuswijzigingen vernieuwen de gedeelde widgetcache.
+
+**EN** — HVAC status follows device feedback and distinguishes desired, sent and confirmed states. Bounded retries for unconfirmed HVAC power commands retain active reservations during stopping. Visual Look shows permanent control, solar operation and expanded HVAC/EV details. EV charging status follows measured activity; EV control unchanged. Meaningful status changes refresh the shared widget cache.
+
+**DE** — HVAC-Status folgt Geräterückmeldungen und unterscheidet gewünschte, gesendete und bestätigte Zustände. Begrenzte Wiederholungen unbestätigter HVAC-Schaltbefehle mit Lastreservierung beim Abschalten. Visual Look zeigt permanente Steuerung, Solarbetrieb und weitere HVAC-/EV-Details. EV-Ladeanzeige folgt gemessener Aktivität; EV-Regelung unverändert. Relevante Statusänderungen aktualisieren den gemeinsamen Widget-Cache.
+
+**FR** — L’état HVAC suit le retour des appareils et distingue les états souhaités, envoyés et confirmés. Répétitions limitées des commandes HVAC non confirmées et maintien de la réservation pendant l’arrêt. Visual Look affiche la commande permanente, le fonctionnement solaire et davantage de détails HVAC/EV. L’état de charge EV suit l’activité mesurée ; régulation EV inchangée. Les changements significatifs actualisent le cache partagé.
+
+**ES** — El estado HVAC sigue la respuesta del dispositivo y distingue los estados deseados, enviados y confirmados. Reintentos limitados de órdenes HVAC sin confirmar y reserva de potencia durante la parada. Visual Look muestra control permanente, funcionamiento solar y más detalles HVAC/EV. El estado de carga EV sigue la actividad medida; control EV sin cambios. Los cambios relevantes actualizan la caché compartida.

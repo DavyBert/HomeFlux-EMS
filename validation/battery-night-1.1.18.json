@@ -23,8 +23,8 @@
       "contexts": 787,
       "priceWindows": 1,
       "selections": 1,
-      "cpuMs": 3179.923,
-      "wallMs": 3104.5939590000003
+      "cpuMs": 3823.313,
+      "wallMs": 3276.660047
     }
   },
   {
@@ -50,8 +50,8 @@
       "contexts": 787,
       "priceWindows": 1,
       "selections": 1,
-      "cpuMs": 2876.505,
-      "wallMs": 2724.138467
+      "cpuMs": 3406.686,
+      "wallMs": 2862.2793730000003
     }
   },
   {
@@ -64,34 +64,34 @@
     "name": "CPU and calculation counts: 180 unchanged one-second meter inputs",
     "current": [
       {
-        "cpuMs": 50.1,
-        "wallMs": 52.15935599999921,
+        "cpuMs": 70.551,
+        "wallMs": 56.69728200000009,
         "contexts": 4,
         "fast": 4,
         "priceSorts": 0,
         "selections": 0,
-        "fastCpuMs": 2.7379999999999995,
-        "contextCpuMs": 6.5969999999999995
+        "fastCpuMs": 4.271,
+        "contextCpuMs": 9.094000000000001
       },
       {
-        "cpuMs": 51.072,
-        "wallMs": 49.43395599999985,
+        "cpuMs": 58.556,
+        "wallMs": 49.16402599999947,
         "contexts": 4,
         "fast": 4,
         "priceSorts": 0,
         "selections": 0,
-        "fastCpuMs": 2.98,
-        "contextCpuMs": 7.750000000000002
+        "fastCpuMs": 2.574,
+        "contextCpuMs": 7.805
       },
       {
-        "cpuMs": 61.103,
-        "wallMs": 49.566021000000546,
+        "cpuMs": 68.315,
+        "wallMs": 50.357708999999886,
         "contexts": 4,
         "fast": 4,
         "priceSorts": 0,
         "selections": 0,
-        "fastCpuMs": 4.2989999999999995,
-        "contextCpuMs": 10.138000000000002
+        "fastCpuMs": 6.1770000000000005,
+        "contextCpuMs": 6.617000000000001
       }
     ],
     "baseline": [],
@@ -107,7 +107,7 @@
   {
     "name": "Late forecast correction exposes infeasible target",
     "missingKwh": 11.033888888888889,
-    "message": "Alle laadvensters vóór het doelmoment zijn al voorbij; er is geen resterende laadtijd."
+    "message": "Geen toegestaan laadvenster gevonden vóór het doelmoment."
   },
   {
     "name": "Partial, missing and newly published prices",
@@ -122,7 +122,7 @@
   },
   {
     "name": "Hourly prices use the same deadline and do not change public classes",
-    "publicClass": "normal",
+    "publicClass": "cheap",
     "batteryClass": "cheap"
   },
   {

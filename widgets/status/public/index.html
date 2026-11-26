@@ -815,23 +815,20 @@
     }
 
     function evState(ev, Homey) {
-      if (!ev || !ev.enabled) return tr(Homey, 'widget.status.emsControlOff', 'EMS control off');
+      if (!ev) return tr(Homey, 'widget.status.emsControlOff', 'EMS control off');
+      const measured = ev.presentation?.active ?? Boolean(ev.connected && (ev.controlType === 'mode' ? Number(ev.measuredPowerW)>0 : ev.actualCurrentFresh===true && Number(ev.actualCurrentA)>.5));
+      if (!ev.enabled && !measured) return tr(Homey, 'widget.status.emsControlOff', 'EMS control off');
       if(ev.lastKnownFeedback) return `${tr(Homey,'evWidget.states.'+ev.lastKnownFeedback.state,'Unknown')} · ${tr(Homey,'evWidget.staleFeedback','Last known status · waiting for current feedback.')}`;
       if (ev.received && ev.received.connected === false) return tr(Homey, 'widget.status.waitingForStatus', 'Waiting for status');
       const sessionState = String(ev.session?.state || '');
-      if (sessionState === 'ended') return tr(Homey, 'widget.status.evSessionEnded', 'Session ended');
+      if (!measured && sessionState === 'ended') return tr(Homey, 'widget.status.evSessionEnded', 'Session ended');
       if (!ev.connected) return tr(Homey, 'widget.status.evNotConnected', 'Not connected');
-      if (ev.emergencyTariffBlocked) return tr(Homey, 'widget.status.evEmergencyTariffWait', 'Emergency charge waiting for selected tariff');
-      if (sessionState === 'paused') return tr(Homey, 'widget.status.evChargingPaused', 'Charging paused');
-      if (sessionState === 'waiting') return tr(Homey, 'widget.status.evSessionWaiting', 'Connected · waiting for charging');
-      // Explicit published zero/false wins over a future planned setpoint.
-      // Mode-only actual power comes from P1, never optional ampere feedback.
-      const measured = ev.controlType === 'mode' ? Number(ev.measuredPowerW) > 0
-        : ev.actualCurrentFresh !== false && Number(ev.actualCurrentA) > 0;
-      const published = Boolean(ev.outputAllowed ?? ev.allowed)
-        && Number(ev.outputCurrentA ?? ev.desiredCurrentA ?? 0) > 0
-        && (ev.controlType !== 'hybrid' || (ev.outputChargeMode ?? 'standard') !== 'stop');
-      const active = measured || published;
+      if (!measured && ev.emergencyTariffBlocked) return tr(Homey, 'widget.status.evEmergencyTariffWait', 'Emergency charge waiting for selected tariff');
+      if (!measured && sessionState === 'paused') return tr(Homey, 'widget.status.evChargingPaused', 'Charging paused');
+      if (!measured && sessionState === 'waiting') return tr(Homey, 'widget.status.evSessionWaiting', 'Connected · waiting for charging');
+      // Permission and published current describe intent, never actual charging.
+      const active = measured;
+      if (active && ev.presentation?.pendingStop) return tr(Homey,'widget.status.deviceDetail.stopPending','Stop requested · still active');
       if (ev.peakLimited) return active
         ? tr(Homey, 'widget.status.evPeakGuardLimited', 'Charging limited by Peak Guard')
         : tr(Homey, 'widget.status.evPeakGuard', 'Disabled by Peak Guard');
@@ -856,7 +853,7 @@
     function hvacGoalValue(hvac) {
       const values=hvac.permanentControlEnabled!==false&&hvac.permanent
         ? [hvac.desiredSetpointC,hvac.learning?.publishedSetpointC,hvac.outputSetpointC]
-        : [hvac.setpointCommand,hvac.outputSetpointC,hvac.learning?.publishedSetpointC];
+        : [hvac.setpointCommand,hvac.outputSetpointC,hvac.learning?.publishedSetpointC,hvac.setpointC];
       return values.find(value=>value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value)))??null;
     }
     function hvacGoalConfirmed(hvac, goal) {
@@ -865,7 +862,7 @@
         &&Math.abs(Number(goal)-Number(hvac.setpointC))<=.11+1e-9;
     }
     function hvacState(hvac, Homey) {
-      const reported=hvac?.received?.mode?String(hvac.reportedMode??hvac.mode??'').toLowerCase():'';
+      const reported=hvac?.actualMode??(hvac?.received?.mode?String(hvac.reportedMode??hvac.mode??'').toLowerCase():'');
       const control=()=>{
       if (!hvac || !hvac.enabled || hvac.automaticControlEnabled === false) return tr(Homey, 'widget.status.emsControlOff', 'EMS control off');
       const reason = String(hvac.reason || '').toLowerCase();
@@ -890,8 +887,52 @@
       };
       const physical=['off','standby'].includes(reported)?tr(Homey,'widget.status.off','Off')
         :['heat','cool','auto','dry','fan'].includes(reported)?tr(Homey,'widget.status.on','On'):'';
-      const explanation=control();
+      const explanation=hvac.powerCommandPending?tr(Homey,hvac.desiredPowerOn?'widget.status.deviceDetail.startPending':'widget.status.deviceDetail.stopPending','Command awaiting confirmation'):control();
       return physical&&physical!==explanation?physical+' · '+explanation:explanation;
+    }
+
+    // The Visual Look detail panel reuses every classic explanation, already
+    // translated here. Opening a card only reads this local snapshot.
+    function widgetDeviceDetails(status,Homey) {
+      const t=key=>tr(Homey,'widget.status.deviceDetail.'+key,key);
+      const yes=v=>v==null?'—':tr(Homey,v?'widget.status.on':'widget.status.off',v?'On':'Off');
+      const value=(v,unit='')=>v==null?'—':String(v)+unit;
+      const mode=v=>['heat','cool','smart','emergency','soc_target','auto','standard','stop','dry'].includes(v)?t(v):v==='fan'?t('fanMode'):['off','standby'].includes(v)?t('off'):String(v||'—');
+      const line=(key,v)=>t(key)+': '+v;
+      const tariff=status.tariff?.label||status.tariff?.name||status.tariff?.className||'—';
+      const source=v=>t(['pv+tariff','pv+topup'].includes(v)?'pv_tariff':['pv','pv_tariff','tariff','battery','comfort','off'].includes(v)?v:'other')+' ('+String(v||'off')+')';
+      return {
+        evs:(status.evs||[]).map(ev=>({widgetStateText:evState(ev,Homey),widgetDetails:[
+          line('connected',ev.received?.connected===false?'—':yes(ev.connected)),
+          line('allowed',yes(ev.outputAllowed)),line('mode',mode(ev.mode)),
+          line(ev.controlType==='mode'?'estimatedPower':'actualPower',value(ev.measuredPowerW,' W')),line('desiredPower',value(ev.desiredPowerW,' W')),
+          line('availablePower',value(ev.availablePowerW??ev.availableGridPowerW,' W')),
+          line('actualCurrent',ev.actualCurrentFresh?value(ev.actualCurrentA,' A'):'—'),
+          line('sentCurrent',value(ev.outputCurrentA,' A')),line('desiredCurrent',value(ev.desiredCurrentA,' A')),
+          line('sentMode',mode(ev.outputChargeMode)),line('soc',value(ev.soc,'%')),
+          line('source',source(ev.source)),line('tariff',tariff),
+          line('peak',yes(ev.peakLimited)),line('phase',yes(ev.phaseLimited)),line('waf',yes(ev.wafLimited??ev.energyBudgetLimited)),
+          line('pending',ev.presentation?.pendingStop?t('stopPending'):ev.presentation?.pendingCurrent?t('currentPending'):ev.presentation?.pendingStart?t('startPending'):t('none')),
+          evSessionText(ev,Homey),evPlanningTargetText(ev,Homey),evNextDecisionText(ev,Homey),
+          evBatteryCoordinationText(ev,Homey),reasonText(evReasonForWidget(ev.reason,ev),Homey),
+          isEmergencyCharge(ev)?tr(Homey,'widget.status.evEmergencyTargetHint','Emergency charging targets 100%'):''
+        ].filter(Boolean)})),
+        hvacs:(status.hvacs||[]).map(h=>({widgetStateText:hvacState(h,Homey),widgetDetails:[
+          line('actualMode',mode(h.actualMode??h.reportedMode??h.mode)),
+          line('actualOn',yes(h.actualPowerOn)),line('room',formatC(h.roomTemperatureC)),
+          line('target',formatC(hvacGoalValue(h))),line('targetConfirmed',yes(hvacGoalConfirmed(h,hvacGoalValue(h)))),
+          line('reached',yes(h.presentation?.reached)),line('reportedTarget',formatC(h.setpointC)),
+          line('sentTarget',formatC(h.outputSetpointC)),line('outdoor',formatC(h.outdoorTemperatureC)),
+          line('permanent',yes(h.permanentControlEnabled)),line('automatic',yes(h.automaticControlEnabled)),
+          line('source',source(h.energySource)),line('tariff',tariff),line('demand',yes(h.presentation?.demand)),
+          line('waiting',yes(h.presentation?.waiting??h.waiting)),line('sentMode',mode(h.outputMode)),
+          line('sentOn',yes(h.outputPowerOn)),line('desiredOn',yes(h.desiredPowerOn)),
+          line('pending',h.powerCommandPending?t(h.desiredPowerOn?'startPending':'stopPending'):t('none')),
+          line('feedback',h.modeFeedbackFresh===false?t('stale'):h.received?.mode?t('received'):t('missing')),
+          line('fan',value(h.fanSpeed)),line('sentFan',value(h.outputFanSpeed)),
+          reasonText(h.reason,Homey)
+        ].filter(Boolean)}))
+      };
     }
 
     function boilerState(boiler, Homey) {
@@ -1173,7 +1214,7 @@
               const nextDecision = evNextDecisionText(ev, Homey);
               if (nextDecision) reasons.push(nextDecision);
             }
-            addItem(root, String(ev.name || `EV ${ev.instance || ''}`), evState(ev, Homey), details.join(' · '), reasons.join(' · '), enabled(settings, 'statusColors') && ev.connected && ev.outputAllowed && Number(ev.outputCurrentA) > 0 ? 'positive' : '');
+            addItem(root, String(ev.name || `EV ${ev.instance || ''}`), evState(ev, Homey), details.join(' · '), reasons.join(' · '), enabled(settings, 'statusColors') && ev.presentation?.pv ? 'positive' : '');
             if (enabled(settings, 'showEvPlanning') && isEmergencyCharge(ev) && ev.enabled) {
               const hint = document.createElement('div');
               hint.className = 'item-reason emergency-target-hint';
@@ -1212,13 +1253,13 @@
           const head=document.createElement('tr');
           [tr(Homey,'widget.status.device','Device'),tr(Homey,'widget.status.hvacTarget','Target'),tr(Homey,'widget.status.room','Room')].forEach(t=>{const c=document.createElement('th');c.textContent=t;c.style.textAlign=head.children.length?'right':'left';head.appendChild(c);});table.appendChild(head);
           hvacs.forEach(h=>{const row=document.createElement('tr'),name=document.createElement('td'),goal=document.createElement('td'),actual=document.createElement('td');
-            const reported=h.received?.mode?String(h.reportedMode??h.mode??'').toLowerCase():'';
+            const reported=h.actualMode??(h.received?.mode?String(h.reportedMode??h.mode??'').toLowerCase():'');
             const mode=reported||(h.outputPowerOn===false?'off':h.outputMode || h.currentMode || h.mode);
             const goalValue=hvacGoalValue(h);
             const publishedGoal=h.learning?.publishedSetpointC ?? h.outputSetpointC;
             const unpublished=h.permanent&&h.desiredSetpointC!=null&&(publishedGoal==null||Math.abs(h.desiredSetpointC-publishedGoal)>.1);
             const waiting=Boolean(h.waiting)||unpublished,demand=h.roomTemperatureC!=null&&goalValue!=null&&(mode==='heat'?h.roomTemperatureC<goalValue-.25:mode==='cool'?h.roomTemperatureC>goalValue+.25:false);
-            const pv=h.energySource==='pv'&&!waiting&&demand&&h.enabled&&h.automaticControlEnabled!==false&&h.outputPowerOn!==false;
+            const pv=h.presentation?.pv??(h.energySource==='pv'&&!waiting&&demand&&h.enabled&&h.automaticControlEnabled!==false&&!h.powerCommandPending&&!['off','standby'].includes(mode));
             const nameLine=document.createElement('div');nameLine.className='hvac-summary-name';
             const nameText=document.createElement('span');nameText.className='hvac-summary-name-text';nameText.textContent=String(h.name||'HVAC');nameLine.appendChild(nameText);
             if(['off','standby','heat','cool','auto','dry','fan'].includes(reported)){const state=document.createElement('span');state.style.cssText='flex:0 0 auto;font-size:10.5px';state.textContent=tr(Homey,['off','standby'].includes(reported)?'widget.status.off':'widget.status.on',['off','standby'].includes(reported)?'Off':'On');nameLine.appendChild(state);}
@@ -1639,7 +1680,8 @@
         if (!visualLook || !visualView.contentWindow) return;
         if (type === 'homeflux.visual.status' && data.status) {
           data = { ...data, status: { ...data.status,
-            diagnosticMessages: widgetDiagnosticMessages(data.status, settings, Homey) } };
+            diagnosticMessages: widgetDiagnosticMessages(data.status, settings, Homey),
+            deviceDetails: widgetDeviceDetails(data.status, Homey) } };
         }
         if(type==='homeflux.visual.status'&&data.status?.visualSocPlan){
           const plan=data.status.visualSocPlan;
