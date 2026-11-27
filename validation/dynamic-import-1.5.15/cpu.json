@@ -1,0 +1,156 @@
+{
+  "samples": [
+    {
+      "node": "v22.23.5",
+      "version": "1.5.14",
+      "enabled": false,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 975.827,
+      "heapDeltaBytes": 202256,
+      "rssDeltaBytes": 9773056,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 0,
+      "name": "base"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.15",
+      "enabled": false,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 978.303,
+      "heapDeltaBytes": 213152,
+      "rssDeltaBytes": 9052160,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 0,
+      "name": "new-off"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.15",
+      "enabled": true,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 1006.354,
+      "heapDeltaBytes": 208384,
+      "rssDeltaBytes": 798720,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 0,
+      "name": "new-on"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.14",
+      "enabled": false,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 945.601,
+      "heapDeltaBytes": 205192,
+      "rssDeltaBytes": 8830976,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 1,
+      "name": "base"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.15",
+      "enabled": false,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 965.762,
+      "heapDeltaBytes": 215088,
+      "rssDeltaBytes": 8704000,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 1,
+      "name": "new-off"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.15",
+      "enabled": true,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 1034.85,
+      "heapDeltaBytes": 205056,
+      "rssDeltaBytes": 1843200,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 1,
+      "name": "new-on"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.14",
+      "enabled": false,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 956.269,
+      "heapDeltaBytes": 204112,
+      "rssDeltaBytes": 503808,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 2,
+      "name": "base"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.15",
+      "enabled": false,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 1088.109,
+      "heapDeltaBytes": 211712,
+      "rssDeltaBytes": 1265664,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 2,
+      "name": "new-off"
+    },
+    {
+      "node": "v22.23.5",
+      "version": "1.5.15",
+      "enabled": true,
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 983.706,
+      "heapDeltaBytes": 198496,
+      "rssDeltaBytes": 1163264,
+      "extraTimers": 0,
+      "extraSettingsReads": 0,
+      "sample": 2,
+      "name": "new-on"
+    }
+  ],
+  "medians": [
+    {
+      "name": "base",
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 956.269,
+      "heapDeltaBytes": 204112,
+      "rssDeltaBytes": 8830976
+    },
+    {
+      "name": "new-off",
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 978.303,
+      "heapDeltaBytes": 213152,
+      "rssDeltaBytes": 8704000
+    },
+    {
+      "name": "new-on",
+      "iterations": 12000,
+      "checksum": 15000000,
+      "cpuMs": 1006.354,
+      "heapDeltaBytes": 205056,
+      "rssDeltaBytes": 1163264
+    }
+  ]
+}

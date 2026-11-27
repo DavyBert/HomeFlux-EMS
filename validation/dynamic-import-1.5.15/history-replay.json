@@ -1,0 +1,202 @@
+[
+  {
+    "version": "HomeFlux-EMS-v1.3.1-phase-peakguard-reworked-lowcpu(5)",
+    "legacyOption": false,
+    "forecastKwh": 1,
+    "usesLegacyKey": true,
+    "hasDeferralFloor": false,
+    "baseMode": "solar_capture",
+    "floor": 100,
+    "commandW": 0
+  },
+  {
+    "version": "HomeFlux-EMS-v1.3.1-phase-peakguard-reworked-lowcpu(5)",
+    "legacyOption": false,
+    "forecastKwh": 10,
+    "usesLegacyKey": true,
+    "hasDeferralFloor": false,
+    "baseMode": "solar_capture",
+    "floor": 100,
+    "commandW": 0
+  },
+  {
+    "version": "HomeFlux-EMS-v1.3.1-phase-peakguard-reworked-lowcpu(5)",
+    "legacyOption": true,
+    "forecastKwh": 1,
+    "usesLegacyKey": true,
+    "hasDeferralFloor": false,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "HomeFlux-EMS-v1.3.1-phase-peakguard-reworked-lowcpu(5)",
+    "legacyOption": true,
+    "forecastKwh": 10,
+    "usesLegacyKey": true,
+    "hasDeferralFloor": false,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.4-Visual-Next-SOC-Goal-Fix(1)",
+    "legacyOption": false,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": false,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.4-Visual-Next-SOC-Goal-Fix(1)",
+    "legacyOption": false,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": false,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.4-Visual-Next-SOC-Goal-Fix(1)",
+    "legacyOption": true,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": false,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.4-Visual-Next-SOC-Goal-Fix(1)",
+    "legacyOption": true,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": false,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.5-Dynamic-Smart-Charging(1)",
+    "legacyOption": false,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.5-Dynamic-Smart-Charging(1)",
+    "legacyOption": false,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.5-Dynamic-Smart-Charging(1)",
+    "legacyOption": true,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "HomeFlux-EMS-v1.5.5-Dynamic-Smart-Charging(1)",
+    "legacyOption": true,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "delivered 1.5.14",
+    "legacyOption": false,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "delivered 1.5.14",
+    "legacyOption": false,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "delivered 1.5.14",
+    "legacyOption": true,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "delivered 1.5.14",
+    "legacyOption": true,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 65,
+    "commandW": 0
+  },
+  {
+    "version": "corrected 1.5.15",
+    "legacyOption": false,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "corrected 1.5.15",
+    "legacyOption": false,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "corrected 1.5.15",
+    "legacyOption": true,
+    "forecastKwh": 1,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  },
+  {
+    "version": "corrected 1.5.15",
+    "legacyOption": true,
+    "forecastKwh": 10,
+    "usesLegacyKey": false,
+    "hasDeferralFloor": true,
+    "baseMode": "self_consumption",
+    "floor": 20,
+    "commandW": 1500
+  }
+]
