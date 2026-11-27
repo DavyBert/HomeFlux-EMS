@@ -161,9 +161,11 @@ console.log('PASS central five-minute SOC, actual receipt time, no house depende
 // authorized active/forced-charge presentation fixes, covered by the engine
 // comparisons in widget-active-charge-forecast-1.5.10.test.js and
 // widget-forced-charge-forecast-1.5.9.test.js.
+// Dynamic import avoidance and saving-off deferral forecasts are also validated
+// against the real engine in dynamic-import-forecast-1.5.14.test.js.
 // PV display hash includes the authorized per-day reset and scale UI.
 const {createHash}=require("node:crypto");
-for(const [start,end,expected] of [["let normalizedTariffCache=null;", "function buildRollingTimelineFromRows(", "9c06353606a08ab0fde8d3ec8a6753b07839f0603cad02b79f131173a913894f"], ["function readHouseSamples(", "// Cumulative PV forecast", "5e3712d0fb9a4afe95bcd985724525324b5c2568e7369ec8d9bd80bc383ff582"], ["// Cumulative PV forecast", "function renderEnergyDay(", "656d37ff0f103a9768e23ea287b9739086f0b16fedd6fcb8f8ef0a985c61ff8b"]]){
+for(const [start,end,expected] of [["let normalizedTariffCache=null;", "function buildRollingTimelineFromRows(", "9c06353606a08ab0fde8d3ec8a6753b07839f0603cad02b79f131173a913894f"], ["function readHouseSamples(", "// Cumulative PV forecast", "f113657a206c41b94a11e5462919b6e40aea6b1aff1a74c6c7f8f5ed5cc42f37"], ["// Cumulative PV forecast", "function renderEnergyDay(", "656d37ff0f103a9768e23ea287b9739086f0b16fedd6fcb8f8ef0a985c61ff8b"]]){
  const at=html.indexOf(start);assert(at>=0);const region=html.slice(at,html.indexOf(end,at+start.length));
  assert.equal(createHash("sha256").update(region).digest("hex"),expected,start+" must match the validated source");
 }

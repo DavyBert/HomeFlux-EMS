@@ -5966,7 +5966,11 @@
     "Vermogen van gedeelde HVAC {0} wordt gebruikt.": "La puissance de l’appareil HVAC partagé {0} est utilisée.",
     "Direct schakelen slaat de prioriteitswachttijd over. Vermogensbudget, hysterese en veiligheidsgrenzen blijven gelden. Een afzonderlijk meetbare start kan ook bij directe sturing worden geleerd.": "La commande directe évite l’attente de priorité. Le budget de puissance, l’hystérésis et les limites de sécurité restent applicables. Un démarrage mesurable séparément peut aussi être appris en commande directe.",
     "HomeFlux leert elektrisch HVAC-vermogen bij een afzonderlijk meetbare start, ook bij directe sturing. Een betrouwbare eerste meting geeft een voorlopige schatting; onafhankelijke volgende metingen verfijnen deze. Een gedeelde warmtebron telt eenmaal. PV en batterijvermogen worden gecorrigeerd; onzekere EV-activiteit, boileractiviteit en andere onafhankelijke HVAC-wijzigingen blijven uitgesloten.": "HomeFlux apprend la puissance électrique absorbée HVAC lors d’un démarrage mesurable séparément, y compris en commande directe. Une première mesure fiable fournit une estimation provisoire, affinée par les mesures indépendantes suivantes. Une source de chaleur partagée compte une seule fois. Les puissances PV et batterie sont corrigées ; l’activité EV incertaine, le ballon actif et les modifications d’autres sources HVAC indépendantes restent exclus.",
-    "Een referentie van minstens 30 seconden en een afzonderlijke HVAC-start zijn vereist. De eerste 30 seconden na de start worden overgeslagen. Vanaf ongeveer twee minuten kan een voldoende betrouwbare schatting worden gebruikt; het ingestelde HVAC-regelinterval en veiligheidscommando’s blijven behouden.": "Une référence d’au moins 30 secondes et un démarrage HVAC distinct sont requis. Les 30 premières secondes après le démarrage sont exclues. Une estimation suffisamment fiable peut être utilisée après environ deux minutes ; l’intervalle de commande HVAC configuré et les commandes de sécurité sont conservés."
+    "Een referentie van minstens 30 seconden en een afzonderlijke HVAC-start zijn vereist. De eerste 30 seconden na de start worden overgeslagen. Vanaf ongeveer twee minuten kan een voldoende betrouwbare schatting worden gebruikt; het ingestelde HVAC-regelinterval en veiligheidscommando’s blijven behouden.": "Une référence d’au moins 30 secondes et un démarrage HVAC distinct sont requis. Les 30 premières secondes après le démarrage sont exclues. Une estimation suffisamment fiable peut être utilisée après environ deux minutes ; l’intervalle de commande HVAC configuré et les commandes de sécurité sont conservés.",
+    "Normaal tarief: Netimport vermijden": "Tarif normal : éviter le prélèvement réseau",
+    "Piektarief: Netimport vermijden": "Tarif de pointe : éviter le prélèvement réseau",
+    "Wanneer deze optie actief is, gebruikt HomeFlux de beschikbare batterijcapaciteit maximaal om netafname te vermijden. Automatische energiereserves en batterijbesparing worden tijdens dit tarief genegeerd. De veiligheidsgrenzen blijven van toepassing.": "Lorsque cette option est activée, HomeFlux utilise au maximum la capacité disponible de la batterie pour éviter le prélèvement sur le réseau. Les réserves automatiques et l’économie de batterie sont ignorées pendant ce tarif. Les limites de sécurité restent applicables.",
+    "Ontlaadondergrens": "Seuil de décharge"
   },
   "phrases": {
     "Voor laadpalen zoals Smappee. HomeFlux stuurt stop, smart of standard. Omdat zo geen deelstroom kan worden opgelegd, stopt HomeFlux de lader wanneer Peak Guard het gevraagde vermogen moet begrenzen.": "Pour les chargeurs tels que Smappee, HomeFlux envoie stop, smart ou standard. Comme cette interface ne peut pas commander un courant partiel, HomeFlux arrête le chargeur lorsque Peak Guard doit limiter la puissance demandée.",
@@ -6509,7 +6513,8 @@
     "batteryResponse.stage_baseline": "attente d’un P1 stable à 0 W",
     "batteryResponse.stage_rising": "recharge à 400 W : mesure de la réaction",
     "batteryResponse.stage_falling": "retour à 0 W : mesure du délai",
-    "batteryResponse.stage_stopping": "arrêt et envoi de 0 W"
+    "batteryResponse.stage_stopping": "arrêt et envoi de 0 W",
+    "dynamicImportFloor": "Limite de sécurité {soc}%"
   },
   "PV-verdeling thuisbatterij / EV’s": "PV batterie domestique de distribution / EVs",
   "Verdeling beschikbaar PV-vermogen": "Disponible PV distribution de puissance",

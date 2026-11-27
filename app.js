@@ -25,6 +25,8 @@ const { extractMathExpression } = require('./lib/price-formula');
 const { EvDeadlinePlanner, prepareEvPriceCurve } = require('./lib/ev-deadline-planner');
 const chargeStrategy = require('./lib/charge-strategy');
 const { BatteryNightPlanner } = require('./lib/battery-night-planner');
+const dynamicImportPolicy = require('./lib/dynamic-import-policy');
+const supplementarySettings = require('./settings/supplementary-settings');
 const { getBatteryNightPlanningInputs, prepareDynamicChargeDeferral, batteryNightTariff, prepareChargeStrategy } = require('./lib/ems-engine');
 
 const Homey = require('homey');
@@ -477,6 +479,7 @@ class HomeFluxEmsApp extends Homey.App {
 
     await this.migrateSettings();
     await this.ensureDefaults();
+    supplementarySettings.load(this);
     this.refreshSettingsCache();
     wafPresentation.loadPreferences(this);
     hvacPowerConfig.load(this);
@@ -532,6 +535,16 @@ class HomeFluxEmsApp extends Homey.App {
     this.settingsListener = async key => {
       if (this.shuttingDown) return;
       try {
+        if (key === supplementarySettings.KEY) {
+          if (!supplementarySettings.load(this)) return;
+          if (batteryResponseTest.active(this)) await batteryResponseTest.stop(this,'Instellingen gewijzigd tijdens de reactietest.');
+          this.widgetStatusSettingsRevision=(this.widgetStatusSettingsRevision||0)+1;
+          this.cachedRuntimeSettings=null;
+          this.markContextDirty('setting:supplementarySettings');
+          this.invalidatePlanningCache(true);
+          this.requestContextEvaluate(true,'setting:supplementarySettings');
+          return;
+        }
         if (key === hvacPowerConfig.KEY) {
           hvacPowerConfig.load(this);
           this.requestContextEvaluate(true, 'hvac_power_config');
@@ -804,6 +817,9 @@ class HomeFluxEmsApp extends Homey.App {
       if (value !== null && value !== undefined) result[key] = value;
     }
     this.settingsCache = result;
+    // One RAM configuration: retain the legacy alias and nest all new categories.
+    if (!this.configurationCache) this.configurationCache={legacy:result,additional:supplementarySettings.defaults};
+    this.configurationCache.legacy=result;
     if (this.isDiagnosticEnabled('planning') && this.diagnostics.compact?.values) {
       const previous = this.diagnostics.compact.values;
       for (const key of new Set([...Object.keys(previous), ...Object.keys(result)])) {
@@ -831,6 +847,18 @@ class HomeFluxEmsApp extends Homey.App {
   }
 
   setSetting(key, value) {
+    if (key === supplementarySettings.KEY) {
+      const config=supplementarySettings.normalize(value);
+      if (JSON.stringify(supplementarySettings.get(this))===JSON.stringify(config)) return;
+      supplementarySettings.load(this,config);
+      this.homey.settings.set(key,config);
+      this.widgetStatusSettingsRevision=(this.widgetStatusSettingsRevision||0)+1;
+      this.cachedRuntimeSettings=null;
+      this.markContextDirty('setting:supplementarySettings');
+      this.invalidatePlanningCache(true);
+      this.requestContextEvaluate(true,'setting:supplementarySettings');
+      return;
+    }
     if (key === hvacPowerConfig.KEY) {
       const config = hvacPowerConfig.normalize(value);
       this.homey.settings.set(key, config);
@@ -1421,6 +1449,7 @@ class HomeFluxEmsApp extends Homey.App {
     // 194 individual Homey.get bridge round-trips. This is a read-only copy of
     // the RAM cache and does not run the EMS engine or rebuild planning.
     const settings = { ...this.getSettings(),
+      supplementarySettings: supplementarySettings.get(this),
       hvacPowerConfig: hvacPowerConfig.get(this),
       wafBatterySavingEnabled: this.wafPreferences?.wafBatterySavingEnabled ?? true,
       wafMinCheapMinutes: this.wafPreferences?.wafMinCheapMinutes ?? 90,
@@ -9765,7 +9794,7 @@ class HomeFluxEmsApp extends Homey.App {
     const priceNow = new Date();
     const dynamicSlots = this.getHomeyEngineSlots(settings, priceNow);
     const dynamicTariffTimeline = this.getHomeyEngineTariffTimeline(settings, priceNow);
-    return { ...runtime, dynamicSlots, dynamicTariffTimeline,
+    return { ...runtime, ...supplementarySettings.runtime(this), dynamicSlots, dynamicTariffTimeline,
       dynamicPriceDataReady: dynamicSlots.length > 0 };
   }
 
@@ -15014,7 +15043,7 @@ class HomeFluxEmsApp extends Homey.App {
         if (!this.batteryNightPlanner) this.batteryNightPlanner = new BatteryNightPlanner();
         const planner = this.batteryNightPlanner, builds = planner.builds, windows = planner.windowBuilds;
         runtimeSettings.batteryNightPlan = this.measurePlanningCalculation('batteryNightPlan', 'context', 0,
-          () => planner.evaluate({ ...inputs, curve }));
+          () => planner.evaluate({ ...inputs, curve: dynamicImportPolicy.filterCurve(curve,runtimeSettings) }));
         this.recordDiagnosticCounter(planner.builds > builds ? 'batteryNightPlanBuilds' : 'batteryNightPlanReuses');
         if (planner.windowBuilds > windows) this.recordDiagnosticCounter('batteryNightPriceWindowBuilds');
         this.controlContext.tariff = batteryNightTariff(this.controlContext.tariff, evaluationState, runtimeSettings, new Date(now));
@@ -16992,6 +17021,7 @@ class HomeFluxEmsApp extends Homey.App {
     const storedSettings = this.getSettings();
     let settings = {
       ...storedSettings,
+      ...supplementarySettings.runtime(this),
       timezone,
       forcedMode: 'auto',
       forcedModeResumeAt: 0,
@@ -17141,7 +17171,7 @@ class HomeFluxEmsApp extends Homey.App {
     if ((chargeStrategy.select(settings, simulatedAt.getTime(), simulationState.nightPlanningActive).mode !== 'maximum'
       || chargeStrategy.select(settings, simulatedAt.getTime(), simulationState.nightPlanningActive).position === 'center')
       && batteryInputs && batterySimulationCurve?.intervals.length) settings.batteryNightPlan = new BatteryNightPlanner()
-      .evaluate({ ...batteryInputs, curve: batterySimulationCurve });
+      .evaluate({ ...batteryInputs, curve: dynamicImportPolicy.filterCurve(batterySimulationCurve,settings) });
     settings.batteryChargeStrategyPlan = prepareChargeStrategy(simulationState, settings, simulatedAt, batterySimulationCurve);
     const plan = this.measurePlanningCalculation('batterySocPlan', 'simulation', 0,
       () => buildSocPlan(simulationState, settings, simulatedAt));
@@ -17689,6 +17719,8 @@ class HomeFluxEmsApp extends Homey.App {
         peakShaveEnabled: storedSettings.peakShaveEnabled,
         peakLimitW: storedSettings.peakLimitW,
         highForecastDynamicPolicy: storedSettings.highForecastDynamicPolicy,
+        dynamicNormalAvoidGridImport: supplementarySettings.get(this).dynamic.avoidGridImportNormal,
+        dynamicExpensiveAvoidGridImport: supplementarySettings.get(this).dynamic.avoidGridImportPeak,
         dynamicNormalChargeEnabled: Boolean(storedSettings.dynamicNormalChargeEnabled),
         dynamicNormalChargeMaxSoc: storedSettings.dynamicNormalChargeMaxSoc ?? 50,
         batterySaveDischargeAboveSoc: storedSettings.batterySaveDischargeAboveSoc,

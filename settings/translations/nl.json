@@ -430,7 +430,11 @@
     "Vermogen van gedeelde HVAC {0} wordt gebruikt.": "Vermogen van gedeelde HVAC {0} wordt gebruikt.",
     "Direct schakelen slaat de prioriteitswachttijd over. Vermogensbudget, hysterese en veiligheidsgrenzen blijven gelden. Een afzonderlijk meetbare start kan ook bij directe sturing worden geleerd.": "Direct schakelen slaat de prioriteitswachttijd over. Vermogensbudget, hysterese en veiligheidsgrenzen blijven gelden. Een afzonderlijk meetbare start kan ook bij directe sturing worden geleerd.",
     "HomeFlux leert elektrisch HVAC-vermogen bij een afzonderlijk meetbare start, ook bij directe sturing. Een betrouwbare eerste meting geeft een voorlopige schatting; onafhankelijke volgende metingen verfijnen deze. Een gedeelde warmtebron telt eenmaal. PV en batterijvermogen worden gecorrigeerd; onzekere EV-activiteit, boileractiviteit en andere onafhankelijke HVAC-wijzigingen blijven uitgesloten.": "HomeFlux leert elektrisch HVAC-vermogen bij een afzonderlijk meetbare start, ook bij directe sturing. Een betrouwbare eerste meting geeft een voorlopige schatting; onafhankelijke volgende metingen verfijnen deze. Een gedeelde warmtebron telt eenmaal. PV en batterijvermogen worden gecorrigeerd; onzekere EV-activiteit, boileractiviteit en andere onafhankelijke HVAC-wijzigingen blijven uitgesloten.",
-    "Een referentie van minstens 30 seconden en een afzonderlijke HVAC-start zijn vereist. De eerste 30 seconden na de start worden overgeslagen. Vanaf ongeveer twee minuten kan een voldoende betrouwbare schatting worden gebruikt; het ingestelde HVAC-regelinterval en veiligheidscommando’s blijven behouden.": "Een referentie van minstens 30 seconden en een afzonderlijke HVAC-start zijn vereist. De eerste 30 seconden na de start worden overgeslagen. Vanaf ongeveer twee minuten kan een voldoende betrouwbare schatting worden gebruikt; het ingestelde HVAC-regelinterval en veiligheidscommando’s blijven behouden."
+    "Een referentie van minstens 30 seconden en een afzonderlijke HVAC-start zijn vereist. De eerste 30 seconden na de start worden overgeslagen. Vanaf ongeveer twee minuten kan een voldoende betrouwbare schatting worden gebruikt; het ingestelde HVAC-regelinterval en veiligheidscommando’s blijven behouden.": "Een referentie van minstens 30 seconden en een afzonderlijke HVAC-start zijn vereist. De eerste 30 seconden na de start worden overgeslagen. Vanaf ongeveer twee minuten kan een voldoende betrouwbare schatting worden gebruikt; het ingestelde HVAC-regelinterval en veiligheidscommando’s blijven behouden.",
+    "Normaal tarief: Netimport vermijden": "Normaal tarief: Netimport vermijden",
+    "Piektarief: Netimport vermijden": "Piektarief: Netimport vermijden",
+    "Wanneer deze optie actief is, gebruikt HomeFlux de beschikbare batterijcapaciteit maximaal om netafname te vermijden. Automatische energiereserves en batterijbesparing worden tijdens dit tarief genegeerd. De veiligheidsgrenzen blijven van toepassing.": "Wanneer deze optie actief is, gebruikt HomeFlux de beschikbare batterijcapaciteit maximaal om netafname te vermijden. Automatische energiereserves en batterijbesparing worden tijdens dit tarief genegeerd. De veiligheidsgrenzen blijven van toepassing.",
+    "Ontlaadondergrens": "Ontlaadondergrens"
   },
   "phrases": {},
   "strings": {
@@ -467,7 +471,8 @@
     "batteryResponse.stage_baseline": "wachten op stabiel P1 bij 0 W",
     "batteryResponse.stage_rising": "400 W laden: reactietijd meten",
     "batteryResponse.stage_falling": "terug naar 0 W: terugvaltijd meten",
-    "batteryResponse.stage_stopping": "stoppen en 0 W uitsturen"
+    "batteryResponse.stage_stopping": "stoppen en 0 W uitsturen",
+    "dynamicImportFloor": "Veiligheidsgrens {soc}%"
   },
   "Na een herstart van de app begint de meetbuffer opnieuw; de oorspronkelijke 48-uurs eindtijd blijft behouden.": "Na een herstart van de app begint de meetbuffer opnieuw; de oorspronkelijke 48-uurs eindtijd blijft behouden.",
   "templates": {

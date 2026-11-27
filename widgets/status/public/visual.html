@@ -1086,6 +1086,7 @@ function forecastTariffPolicy(row, hour, profile, phaseTarget=s.target,forcedMod
     if(planner.nightHysteresisEnabled!==false&&night&&row.nightChargeAllowed===true)
       return {discharge:false,reason:'Nachtelijk laadvenster'};
   }else if(['dynamic','dynamic_quarter','dynamic_hour'].includes(kind)){
+    if(forecastRules.dynamicImportPolicy.enabled(cfg,row.k))return {discharge:true,floor:safety,reason:'Netimport vermijden'};
     const id=row.k[0].toUpperCase()+row.k.slice(1);
     lowSave=cfg['lowForecastDynamic'+id+'Enabled']===true;
     lowToTarget=cfg['lowForecastDynamic'+id+'DischargeToTarget']===true;
@@ -1107,8 +1108,8 @@ function forecastTariffPolicy(row, hour, profile, phaseTarget=s.target,forcedMod
   const saving=lowPv===null?(lowSave||highSave):lowPv?lowSave:highSave;
   if(saving){
     const limited=lowPv===null?(lowToTarget&&highToTarget):lowPv?lowToTarget:highToTarget;
-    return limited?{discharge:true,floor:forecastGoal,reason:'Sparen tot forecastdoel'}:
-      {discharge:saveFloor<100,floor:saveFloor,reason:'Batterij sparen'};
+    return limited?{discharge:true,floor:forecastGoal,batterySaving:true,reason:'Sparen tot forecastdoel'}:
+      {discharge:saveFloor<100,floor:saveFloor,batterySaving:true,reason:'Batterij sparen'};
   }
   return {discharge:true,floor:safety,reason:row.k==='expensive'?'Duur tarief':'Zelfconsumptie'};
 }
@@ -1138,6 +1139,47 @@ function forecastExtendedGoal(goals,profile,tariffRows){
 
 // Read-only presentation copies of the existing pure rules. Never imported by the EMS.
 const forecastRules=(()=>{
+const dynamicImportPolicy=(()=>{
+'use strict';
+// Shared battery/forecast policy. No timers, I/O, settings reads or EV rules.
+function enabled(settings, category) {
+ if (!String(settings.contractType || '').startsWith('dynamic')) return false;
+ return category==='normal' ? settings.dynamicNormalAvoidGridImport===true
+  : category==='expensive' && settings.dynamicExpensiveAvoidGridImport===true;
+}
+function configured(settings) { return enabled(settings,'normal') || enabled(settings,'expensive'); }
+function normalCharging(settings) { return Boolean(settings.dynamicNormalChargeEnabled) && !enabled(settings,'normal'); }
+const curves=new WeakMap();
+function filterRows(rows,settings,timeline=settings.dynamicTariffTimeline) {
+ if(!configured(settings))return rows;
+ const known=Array.isArray(timeline)?timeline:[];
+ const out=[];let index=0;
+ for(const row of rows||[]){
+  const start=Number(row.startAt??row.startMs),end=Number(row.endAt??row.endMs);
+  while(index<known.length&&Number(known[index].endMs??known[index].endAt)<=start)index++;
+  let matched=false;
+  for(let i=index;i<known.length;i++){
+   const t=known[i],a=Math.max(start,Number(t.startMs??t.startAt)),b=Math.min(end,Number(t.endMs??t.endAt));
+   if(Number(t.startMs??t.startAt)>=end)break;
+   if(b<=a)continue;matched=true;
+   if(!enabled(settings,t.className))out.push({...row,startAt:a,endAt:b,className:t.className});
+  }
+  // Unknown future categories cannot certify an allowed charging interval.
+  if(!matched&&['cheap','normal','expensive'].includes(row.className)&&!enabled(settings,row.className))out.push(row);
+ }
+ return out;
+}
+function filterCurve(curve,settings) {
+ if(!curve||!configured(settings))return curve;
+ const timeline=settings.dynamicTariffTimeline,normal=enabled(settings,'normal'),expensive=enabled(settings,'expensive');
+ const saved=curves.get(curve);
+ if(saved&&saved.timeline===timeline&&saved.normal===normal&&saved.expensive===expensive)return saved.value;
+ const value={...curve,intervals:filterRows(curve.intervals,settings),fingerprint:String(curve.fingerprint||'')+'|avoid:'+normal+':'+expensive};
+ curves.set(curve,{timeline,normal,expensive,value});return value;
+}
+
+return {enabled,configured,normalCharging,filterRows,filterCurve};
+})();
 const deferral=(()=>{
 'use strict';
 
@@ -1581,7 +1623,7 @@ function policy(plan, now, night) {
 
 return {normalize,select,build,policy};
 })();
-return {...deferral,...night,chargeStrategy};
+return {...deferral,...night,chargeStrategy,dynamicImportPolicy};
 })();
 // Calendar boundaries use elapsed timestamps for energy and local clock hours
 // for the existing graph. This keeps 23/25-hour days physically correct.
@@ -1695,7 +1737,7 @@ function projectedSoc(profile){
  const currentTariff=tariffRows.find(row=>row.startAt<=startMs&&row.endAt>startMs);
  const protectionUntil=activeWindow?Math.min(s.planningTargetAt,currentTariff?.endAt??activeWindow.end):0;
  const datedRows=tariffRows.filter(r=>r.priceKnown).map(r=>({startMs:r.startAt,endMs:r.endAt,price:r.price,className:r.k}));
- const curve={intervals:datedRows.map(r=>({startAt:r.startMs,endAt:r.endMs,price:r.price,className:r.className}))};
+ const curve=forecastRules.dynamicImportPolicy.filterCurve({intervals:datedRows.map(r=>({startAt:r.startMs,endAt:r.endMs,price:r.price,className:r.className}))},{...settings,dynamicTariffTimeline:datedRows});
  const nightPlanner=new forecastRules.BatteryNightPlanner();
  const boundaries=new Set([startMs,endMs]);
  const resumeAt=num(raw.forcedModeResumeAt,0);
@@ -1715,6 +1757,7 @@ function projectedSoc(profile){
   while(wi<windows.length&&windows[wi].end<=a)wi++;
   const row=tariffRows[ri]?.startAt<=a&&tariffRows[ri].endAt>=b?tariffRows[ri]:null;
   const w=windows[wi]?.start<=a&&windows[wi].end>=b?windows[wi]:null;
+  const dynamicAvoidNow=dynamic&&forced==='auto'&&forecastRules.dynamicImportPolicy.enabled(cfg,row?.k);
   const soc=100*energy/capKwh,p=forecastPowerAt(profile,h),hasHouse=profile.daily!==null;
   const pv=hasHouse?Math.max(0,p.pv-(p.house||0)):0,shortfall=hasHouse?Math.max(0,(p.house||0)-p.pv):0;
   const pvKw=Math.min(maxKw,pv),pvEnergy=pvKw*dt*.92;
@@ -1725,17 +1768,17 @@ function projectedSoc(profile){
   let target=originalTarget;
   const deferral=dynamic&&forced==='auto'?forecastRules.planDynamicChargeDeferral({rows:datedRows,now:a,targetAt:phase.targetAt,nextTargetAt:phase.nextTargetAt,
    targetSoc:target,soc,safetySoc:floor,capacityKwh:capKwh,powerW:gridKw*1000,expectedDailyKwh:num(settings.expectedEnergyNeedKwh,num(planner.expectedEnergyNeedKwh,20)),
-   normalChargeEnabled:cfg.dynamicNormalChargeEnabled===true,normalMaxSoc:num(cfg.dynamicNormalChargeMaxSoc,50)}):null;
+   normalChargeEnabled:forecastRules.dynamicImportPolicy.normalCharging(cfg),normalMaxSoc:num(cfg.dynamicNormalChargeMaxSoc,50)}):null;
   if(deferral){target=Math.min(target,deferral.preloadTargetSoc);if(!deferrals.length||deferrals.at(-1).deadlineAt!==deferral.deadlineAt)deferrals.push(deferral)}
   let eligible=false,hours=0,chargeClass=row?.k,nightSnapshot=null;
   if(dynamic&&phase.night){
    const night=nightPlanner.evaluate({curve,now:a,startAt:phase.startAt,deadlineAt:phase.targetAt,needKwh:Math.max(0,capKwh*(target-soc)/100),targetSoc:target,powerW:gridKw*1000,
-    cheapHours:num(settings.cheapHours,3),expensiveHours:num(settings.expensiveHours,3),normalEnabled:cfg.dynamicNormalChargeEnabled===true,normalMaxSoc:num(cfg.dynamicNormalChargeMaxSoc,50)});
+    cheapHours:num(settings.cheapHours,3),expensiveHours:num(settings.expensiveHours,3),normalEnabled:forecastRules.dynamicImportPolicy.normalCharging(cfg),normalMaxSoc:num(cfg.dynamicNormalChargeMaxSoc,50)});
    nightSnapshot=night;
    const policy=forecastRules.nightPolicy(night,a);eligible=Boolean(row&&policy?.eligibleNow);hours=policy?.remainingHours||0;chargeClass=policy?.className;
   }else{
    const allowed=r=>cfg.contractType==='tou'?r?.[phase.night?'nightChargeAllowed':'dayChargeAllowed']===true&&!r.avoidGridImport
-    :dynamic?r?.priceKnown===true&&(r.k==='cheap'||r.k==='normal'&&cfg.dynamicNormalChargeEnabled===true)
+    :dynamic?r?.priceKnown===true&&!forecastRules.dynamicImportPolicy.enabled(cfg,r.k)&&(r.k==='cheap'||r.k==='normal'&&cfg.dynamicNormalChargeEnabled===true)
     :cfg.contractType==='fixed'?forecastFixedAllowed(r,a,settings):source==='demo';
    eligible=Boolean(row&&allowed(row));
    for(const r of tariffRows){
@@ -1782,7 +1825,7 @@ function projectedSoc(profile){
    target=ceiling;chargePower=gridKw;
   }else if(forced!=='auto')chargePower=0;
   const snapshotAllowed=Boolean(activePhase&&(cfg.contractType==='tou'?(!row||row[phase.night?'nightChargeAllowed':'dayChargeAllowed']!==false&&!row.avoidGridImport)
-   :dynamic?row?.priceKnown===true&&(row.k==='cheap'||row.k==='normal'&&cfg.dynamicNormalChargeEnabled===true)
+   :dynamic?row?.priceKnown===true&&!forecastRules.dynamicImportPolicy.enabled(cfg,row.k)&&(row.k==='cheap'||row.k==='normal'&&cfg.dynamicNormalChargeEnabled===true)
    :cfg.contractType==='fixed'?forecastFixedAllowed(row,a,settings):false));
   if(activePhase&&forced==='auto'&&w===activeWindow&&snapshotAllowed){
    // Replace the synthetic rate; do not add the cached plan's full kWh again.
@@ -1790,6 +1833,7 @@ function projectedSoc(profile){
    target=Math.min(target,activeTarget,dynamic&&chargeClass==='normal'?num(cfg.dynamicNormalChargeMaxSoc,50):ceiling);
    chargePower=Math.min(gridKw,activeWindow.powerKw);
   }
+  if(dynamicAvoidNow&&soc>=floor)chargePower=0;
   const gridEnergy=Math.min(chargePower*dt*.95,Math.max(0,capKwh*target/100-energy-pvEnergy));
   // The fixed-contract engine stays in its maximum-charge strategy while
   // awaiting a usable block and an unreached target. It does not discharge
@@ -1799,8 +1843,8 @@ function projectedSoc(profile){
   const policy=source==='demo'?{discharge:true,floor}:awaitingFixedCharge||dynamic&&!row?.priceKnown?{discharge:false}:forecastTariffPolicy(row,h,profile,originalTarget,forced);
   let dischargeFloor=cap(num(policy.floor,floor),floor,ceiling);
   if(activePhase&&snapshotAllowed&&a<protectionUntil)dischargeFloor=Math.max(dischargeFloor,cap(num(raw.ordinaryDischargeFloorSoc,floor),floor,ceiling));
-  if(row?.k!=='expensive'&&!row?.avoidGridImport)dischargeFloor=Math.max(dischargeFloor,forecastProtectedReserve(a,phase,profile,cfg,planner,capKwh,floor,ceiling));
-  if(deferral&&row?.k==='normal')dischargeFloor=Math.max(dischargeFloor,deferral.preloadTargetSoc);
+  if(!dynamicAvoidNow&&row?.k!=='expensive'&&!row?.avoidGridImport)dischargeFloor=Math.max(dischargeFloor,forecastProtectedReserve(a,phase,profile,cfg,planner,capKwh,floor,ceiling));
+  if(!dynamicAvoidNow&&policy.batterySaving&&deferral&&row?.k==='normal')dischargeFloor=Math.max(dischargeFloor,deferral.preloadTargetSoc);
   const loss=gridEnergy>0||!policy.discharge?0:Math.min(Math.min(shortfall,dischargeKw)*dt/.93,Math.max(0,energy-capKwh*dischargeFloor/100));
   energy=Math.min(capKwh*ceiling/100,Math.max(0,energy+pvEnergy+gridEnergy-loss));totalGrid+=gridEnergy/.95;
   // Split the recomputed charge into the old snapshot part and the additional
@@ -2187,7 +2231,7 @@ function setVisualText(id,text){
  }
 }
 function paint(){const day=s.time, guard=Boolean(s.guardActive),isJson=source==='json';updateModuleLayout();if(!isJson)updateTariffBrand({tariff:{className:s.tariff==='Superdal'?'cheap':s.tariff==='Piek'?'expensive':'normal'}});setVisualText('simClock',clockText(day));setVisualText('decision',s.decision);setVisualText('heroFoldDecision',s.decision);setVisualText('reason',s.reason);setVisualText('heroAction',s.action);$('hero').classList.toggle('warning',guard);const heroIcon=guard?icons.shield:s.decision.toLowerCase().includes('pv')||s.decision.toLowerCase().includes('zon')?icons.sun:icons.battery; if(lastHeroIcon!==heroIcon){$('heroSymbol').innerHTML=heroIcon;lastHeroIcon=heroIcon;}
-setVisualText('socValue',s.soc==null?'—':nl(s.soc,1)+'%');const displayGoal=visibleSocGoal();setVisualText('socSub',displayGoal.value===null?'Doel onbekend':(displayGoal.estimated?'Verwacht doel ~':'Doel ')+nl(displayGoal.value,0)+'%');$('socFill').style.width=cap(num(s.soc,0),0,100)+'%';setVisualText('tariffValue',source==='json'?(['cheap','normal','expensive'].includes(rawStatusObject?.tariff?.className)?uiText(tariffNameForMetric(rawStatusObject)):tariffNameForMetric(rawStatusObject)):s.tariff||'—');setVisualText('priceValue',s.price==null?'Prijs onbekend':String(rawStatusObject?.settings?.currencySymbol||'€')+' '+nl(s.price,3)+'/kWh');$('tariffFill').style.width=({Superdal:100,Dal:65,Piek:30}[s.tariff]||30)+'%';if(!isJson||!document.body.classList.contains('homey-live')){setVisualText('wafValue',s.waf===null||s.waf===undefined?'—':s.waf>=7?'Uitstekend':s.waf>=1?'Goed':s.waf>=-4?'Nipt':'Aandacht');setVisualText('wafSub',s.waf==null?'Geen actuele WAF-waarde':(s.waf>=0?'+':'')+nl(s.waf,1)+' kWh');$('wafMetric').classList.toggle('danger',s.waf!=null&&s.waf<0);$('wafMetric').classList.toggle('blue',s.waf==null||s.waf>=0);}
+setVisualText('socValue',s.soc==null?'—':nl(s.soc,1)+'%');const displayGoal=visibleSocGoal();setVisualText('socSub',source==='json'&&rawStatusObject?.dynamicImportAvoidanceActive?uiText('Ontlaadondergrens')+' '+nl(num(rawStatusObject.ordinaryDischargeFloorSoc,rawStatusObject.settings?.safetySoc),1)+'%':displayGoal.value===null?'Doel onbekend':(displayGoal.estimated?'Verwacht doel ~':'Doel ')+nl(displayGoal.value,0)+'%');$('socFill').style.width=cap(num(s.soc,0),0,100)+'%';setVisualText('tariffValue',source==='json'?(['cheap','normal','expensive'].includes(rawStatusObject?.tariff?.className)?uiText(tariffNameForMetric(rawStatusObject)):tariffNameForMetric(rawStatusObject)):s.tariff||'—');setVisualText('priceValue',s.price==null?'Prijs onbekend':String(rawStatusObject?.settings?.currencySymbol||'€')+' '+nl(s.price,3)+'/kWh');$('tariffFill').style.width=({Superdal:100,Dal:65,Piek:30}[s.tariff]||30)+'%';if(!isJson||!document.body.classList.contains('homey-live')){setVisualText('wafValue',s.waf===null||s.waf===undefined?'—':s.waf>=7?'Uitstekend':s.waf>=1?'Goed':s.waf>=-4?'Nipt':'Aandacht');setVisualText('wafSub',s.waf==null?'Geen actuele WAF-waarde':(s.waf>=0?'+':'')+nl(s.waf,1)+' kWh');$('wafMetric').classList.toggle('danger',s.waf!=null&&s.waf<0);$('wafMetric').classList.toggle('blue',s.waf==null||s.waf>=0);}
 if(!isJson)renderTariffTimelineForMoment(day);setVisualText('nextCharge',s.next);setVisualText('dayType',isJson?String(rawStatusObject?.tariff?.label||'LIVE EMS'):'VAST TARIEF');
 if(!isJson)renderEnergyDay();
 setVisualText('boilerValue',s.boiler);setVisualText('boilerSub',s.boilerReason);setVisualText('guardValue',s.guard);setVisualText('guardSub',s.guardReason);$('guardValue').classList.toggle('amber',guard);const guardBarState=guard?'warn':'ok';if(lastGuardBarState!==guardBarState){$('guardBar').innerHTML=Array.from({length:5},(_,i)=>`<span class="${guard?i<5?'warn':'':i<3?'ok':''}"></span>`).join('');lastGuardBarState=guardBarState;}setVisualText('netPlanned',s.planned==null?'—':nl(s.planned,1)+' kWh');setVisualText('needTarget',s.needed==null?'—':nl(s.needed,1)+' kWh');setVisualText('planCurrentSoc',s.soc==null?'—':nl(s.soc,0)+'%');setVisualText('targetSoc',displayGoal.value===null?'—':(displayGoal.estimated?'~':'')+nl(displayGoal.value,0)+'%');setVisualText('footerLabel',isJson?'EMS-gegevens · read-only':auto?'Live simulatie · geanimeerde gegevens':'Handmatige demo · geen Homey-verbinding');setVisualText('autoBtn',auto?'Ⅱ Auto':'▶ Auto');$('autoBtn').classList.toggle('active',auto);

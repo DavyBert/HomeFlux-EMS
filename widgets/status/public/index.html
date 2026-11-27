@@ -1158,7 +1158,7 @@
       if (enabled(settings, 'showOutput')) addMetric(generalGrid, tr(Homey, 'widget.status.emsOutput', 'EMS output'), formatW(status.outputTotalCommandW), tone('output'));
       if (enabled(settings, 'showBatterySoc')) addMetric(generalGrid, tr(Homey, 'widget.status.batterySoc', 'Battery SoC'), formatSoc(status.avgSoc), tone('soc'));
       if (enabled(settings, 'showBatteryTarget')) {
-        addMetric(generalGrid, tr(Homey, 'widget.status.planningTarget', 'Planning target'), batteryTargetText(status), tone('target'));
+        addMetric(generalGrid, tr(Homey, status.dynamicImportAvoidanceActive?'widget.status.dischargeFloor':'widget.status.planningTarget', status.dynamicImportAvoidanceActive?'Discharge minimum':'Planning target'), status.dynamicImportAvoidanceActive?formatSoc(status.ordinaryDischargeFloorSoc):batteryTargetText(status), tone('target'));
       }
       if (enabled(settings, 'showBatteryBounds')) {
         const boundary = batteryBoundaryText(status, Homey);

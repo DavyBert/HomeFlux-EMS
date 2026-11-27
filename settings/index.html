@@ -8,6 +8,7 @@
 <script data-origin="settings" src="/homey.js" type="text/javascript"></script>
 <script src="charge-strategy.js" type="text/javascript"></script>
 <script src="sun-chance.js" type="text/javascript"></script>
+<script src="supplementary-settings.js" type="text/javascript"></script>
 <script src="high-forecast-policy.js" type="text/javascript"></script>
 <script src="battery-strategy-advice.js" type="text/javascript"></script>
 <script src="display-language.js" type="text/javascript"></script>
@@ -1018,6 +1019,7 @@ h3 { margin-bottom:6px; font-size:17px; }
 .vw-editor-footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}
 .vw-editor-footer button{min-height:37px}
 @media(max-width:620px){.vw-brightness-grid,.vw-section-color-grid,.vw-global-colors{grid-template-columns:1fr}.vw-row-title{min-width:100px}.vw-row-moves{margin-left:auto}.vw-check{font-size:11px}}
+.dynamic-policy-conflicts{border:0;margin:0;padding:0;min-width:0}.dynamic-policy-conflicts[disabled]{opacity:.45}
 </style>
 <link rel="stylesheet" href="settings-help.css"/>
 <link rel="stylesheet" href="settings-contrast.css?rev=1.5.12-all-settings"/>
@@ -1700,6 +1702,7 @@ h3 { margin-bottom:6px; font-size:17px; }
 </div>
 <div class="contract-block" id="contract-dynamic">
 <div class="card">
+<input id="supplementarySettings" type="hidden"/>
 <input id="highForecastDynamicPolicy" type="hidden"/>
 <h3 id="dynamicContractTitle">Dynamisch per kwartier</h3>
 <div class="muted" data-hf-help-keep><strong>Ingesteld gedrag</strong><div id="configuredBehavior-dynamic"></div></div>
@@ -1736,6 +1739,9 @@ h3 { margin-bottom:6px; font-size:17px; }
 </div>
 <div class="card">
 <h3>Normaal</h3>
+<label class="homey-form-checkbox"><input id="dynamicNormalAvoidGridImport" type="checkbox" title="Wanneer deze optie actief is, gebruikt HomeFlux de beschikbare batterijcapaciteit maximaal om netafname te vermijden. Automatische energiereserves en batterijbesparing worden tijdens dit tarief genegeerd. De veiligheidsgrenzen blijven van toepassing."/> <span>Normaal tarief: Netimport vermijden</span></label>
+<p class="muted" data-hf-help data-hf-help-for="dynamicNormalAvoidGridImport">Wanneer deze optie actief is, gebruikt HomeFlux de beschikbare batterijcapaciteit maximaal om netafname te vermijden. Automatische energiereserves en batterijbesparing worden tijdens dit tarief genegeerd. De veiligheidsgrenzen blijven van toepassing.</p>
+<fieldset class="dynamic-policy-conflicts" id="dynamicNormalConflicts">
 <label class="homey-form-checkbox"><input id="dynamicNormalChargeEnabled" type="checkbox"/> <span>Netladen tijdens normale prijsuren toestaan</span></label>
 <div class="homey-form-group"><label class="homey-form-label" for="dynamicNormalChargeMaxSoc">Maximum-SoC bij netladen tijdens Normaal (%)</label><input class="homey-form-input" id="dynamicNormalChargeMaxSoc" type="number" min="0" max="100" step="1"/></div>
 <p data-hf-help="" data-hf-help-for="dynamicNormalChargeEnabled" class="muted">Laadt alleen bij een planningstekort, tot het laagste van het planningsdoel en dit maximum. Goedkoop laden en PV-laden behouden hun eigen grenzen.</p>
@@ -1748,10 +1754,14 @@ h3 { margin-bottom:6px; font-size:17px; }
 <label class="homey-form-checkbox"><input id="lowForecastDynamicNormalDischargeToTarget" type="checkbox"/> <span>Normaal</span></label>
 <label class="homey-form-checkbox"><input id="highForecastDynamicNormalBatterySave" type="checkbox" checked/> <span>Bij hoge PV batterij sparen op dit tarief</span></label>
 <label class="homey-form-checkbox"><input id="highForecastDynamicNormalDischargeToTarget" type="checkbox" checked disabled/> <span>Tijdens batterij sparen bij hoge PV toch ontladen tot plannings-/forecastdoel</span></label>
+</fieldset>
 </div>
 <div class="card">
 <h3>Duur</h3>
+<label class="homey-form-checkbox"><input id="dynamicExpensiveAvoidGridImport" type="checkbox" title="Wanneer deze optie actief is, gebruikt HomeFlux de beschikbare batterijcapaciteit maximaal om netafname te vermijden. Automatische energiereserves en batterijbesparing worden tijdens dit tarief genegeerd. De veiligheidsgrenzen blijven van toepassing."/> <span>Piektarief: Netimport vermijden</span></label>
+<p class="muted" data-hf-help data-hf-help-for="dynamicExpensiveAvoidGridImport">Wanneer deze optie actief is, gebruikt HomeFlux de beschikbare batterijcapaciteit maximaal om netafname te vermijden. Automatische energiereserves en batterijbesparing worden tijdens dit tarief genegeerd. De veiligheidsgrenzen blijven van toepassing.</p>
 <div class="homey-form-group"><label class="homey-form-label" for="expensiveHours">Duurste uren gebruiken</label><input class="homey-form-input" id="expensiveHours" max="12" min="0.25" step="0.25" type="number"/></div>
+<fieldset class="dynamic-policy-conflicts" id="dynamicExpensiveConflicts">
 <div class="statusline">Zonkansreserve toepassen per prijscategorie</div>
 <label class="homey-form-checkbox"><input id="sunChanceDynamicExpensiveEnabled" type="checkbox"/> <span>Hoog / duur</span></label>
 <p data-hf-help="" data-hf-help-for="sunChanceDynamicExpensiveEnabled" class="muted">De zonkansreserve moet ook bij de planningsinstellingen ingeschakeld zijn. Standaard uit tijdens duur/piek, zodat de zonkansreserve ontladen tot Safety SoC niet blokkeert.</p>
@@ -1760,6 +1770,7 @@ h3 { margin-bottom:6px; font-size:17px; }
 <div class="statusline" style="margin-top:10px">Ontladen tot forecast-doel tijdens Batterij sparen</div>
 <label class="homey-form-checkbox"><input id="lowForecastDynamicExpensiveDischargeToTarget" type="checkbox"/> <span>Hoog / duur</span></label>
 <p data-hf-help="" data-hf-help-for="lowForecastDynamicExpensiveEnabled" class="muted">Kies per prijscategorie of de batterijreserve boven het berekende forecast-doel SoC nog gebruikt mag worden. Op het forecast-doel stopt normale ontlading.</p>
+</fieldset>
 </div>
 <div class="decision-box">
 <div class="statusline">Beslislogica</div>
@@ -2944,7 +2955,7 @@ async function onHomeyReady(Homey) {
     'sunChanceReserveEnabled','sunChanceBand1Start','sunChanceBand1End','sunChanceBand1MinSoc','sunChanceBand2Start','sunChanceBand2End','sunChanceBand2MinSoc','sunChanceBand3Start','sunChanceBand3End','sunChanceBand3MinSoc','sunChanceBand4Start','sunChanceBand4End','sunChanceBand4MinSoc',
     'batteryCount','optimizeMultiBatteryEfficiency','optimalBatteryPowerW','battery1OptimalPowerW','battery2OptimalPowerW','battery3OptimalPowerW','battery4OptimalPowerW','battery5OptimalPowerW','battery6OptimalPowerW','battery7OptimalPowerW','battery8OptimalPowerW','autoTuneMinConfidencePercent','hybridEmsEnabled','batteryFlowKeepaliveEnabled','batteryFlowKeepaliveMinutes','externalEmsFlowKeepaliveEnabled','externalEmsFlowKeepaliveMinutes','hybridHandoverMinSocEnabled','hybridHandoverMinSoc','hybridWatchdogMinW','hybridWatchdogMaxW','totalCapacityKwh','minSoc','safetySoc','maxSoc','batterySaveDischargeAboveSoc','lowForecastSelfConsumptionMinKwh','lowForecastAutoSunnyEnabled','lowForecastAutoSunnySoc','lowForecastAutoSunnyMinutes','lowForecastFixedEnabled','lowForecastFixedDischargeToTarget','lowForecastDynamicCheapEnabled','lowForecastDynamicCheapDischargeToTarget','lowForecastDynamicNormalEnabled','lowForecastDynamicNormalDischargeToTarget','lowForecastDynamicExpensiveEnabled','lowForecastDynamicExpensiveDischargeToTarget','maxTotalChargeW','maxTotalDischargeW','maxChargePerBatteryW','maxDischargePerBatteryW','individualBatteryPowerLimitsEnabled','invertBatteryCommand','batteryCommandStepW',
     'balanceEnabled','balanceDeadbandPct','balanceStrength','balanceWarningEnabled','balanceWarningSpreadPct','balanceWarningGrowthPct','balanceWarningDelayMinutes','balanceWarningMinCommandW','controlEnabled','peakShaveEnabled','peakLimitW','peakSoftMarginW',
-    'gridControlWindowSeconds','adaptiveLiveControlEnabled','adaptiveSetpointDeltaW','adaptiveSetpointWindowSeconds','pvDeltaThresholdW','commandIntervalSeconds','slowControlIntervalSeconds','batteryCommandPauseEnabled','batteryCommandPauseStart','batteryCommandPauseEnd','commandDeadbandW','gridZeroMinW','gridZeroMaxW','minimumExportW','pvCurtailMinBatterySoc','pvCommandIntervalSeconds','nightTargetTime','solarTargetTime','dayPlanningMaxSoc','nightPlanningMaxSoc','nightHysteresisEnabled','nightHysteresisSoc','nightForecastHoldEnabled','expectedEnergyNeedKwh','planningMinIntervalMinutes','peakReserveTargetSoc','peakReserveMonth1','peakReserveMonth2','peakReserveMonth3','peakReserveMonth4','peakReserveMonth5','peakReserveMonth6','peakReserveMonth7','peakReserveMonth8','peakReserveMonth9','peakReserveMonth10','peakReserveMonth11','peakReserveMonth12','sunnyMonthsMinSocEnabled','sunnyMonthsMinSoc','peakReserveNightEnabled','controlProfile','overrideResumeOnTariffChange','contractType','currencySymbol','dynamicPriceSources','externalPrice1Name','externalPrice2Name','dynamicNormalChargeEnabled','dynamicNormalChargeMaxSoc','highForecastDynamicPolicy',
+    'gridControlWindowSeconds','adaptiveLiveControlEnabled','adaptiveSetpointDeltaW','adaptiveSetpointWindowSeconds','pvDeltaThresholdW','commandIntervalSeconds','slowControlIntervalSeconds','batteryCommandPauseEnabled','batteryCommandPauseStart','batteryCommandPauseEnd','commandDeadbandW','gridZeroMinW','gridZeroMaxW','minimumExportW','pvCurtailMinBatterySoc','pvCommandIntervalSeconds','nightTargetTime','solarTargetTime','dayPlanningMaxSoc','nightPlanningMaxSoc','nightHysteresisEnabled','nightHysteresisSoc','nightForecastHoldEnabled','expectedEnergyNeedKwh','planningMinIntervalMinutes','peakReserveTargetSoc','peakReserveMonth1','peakReserveMonth2','peakReserveMonth3','peakReserveMonth4','peakReserveMonth5','peakReserveMonth6','peakReserveMonth7','peakReserveMonth8','peakReserveMonth9','peakReserveMonth10','peakReserveMonth11','peakReserveMonth12','sunnyMonthsMinSocEnabled','sunnyMonthsMinSoc','peakReserveNightEnabled','controlProfile','overrideResumeOnTariffChange','contractType','currencySymbol','dynamicPriceSources','externalPrice1Name','externalPrice2Name','dynamicNormalChargeEnabled','dynamicNormalChargeMaxSoc','supplementarySettings','highForecastDynamicPolicy',
     'fixedImportPrice','fixedFeedInPrice','fixedChargeWindowStart','fixedChargeWindowEnd','cheapHours','expensiveHours','evFixedMaxGridImportW','evDynamicCheapMaxGridImportW','evDynamicNormalMaxGridImportW','evDynamicExpensiveMaxGridImportW','exportLimitEnabled',
     'evCount','evIdleHouseLoadW','evPvSharePercent','evBlockBatteryDischargeGridMajority','evBlockBatteryDischargeAlways','hvacCount','boilerCount',
     'boilerEnabled','boilerName','boilerStartSoc','boilerStopSoc','boilerPowerW','boilerCycleMinutes','boilerColdResetTime','boilerFallbackDays','boilerTariffMinBatterySoc','boilerTariffStopBatterySoc','boilerPeakGuardBatterySupportEnabled','boilerTariffPeriod','boilerDayStartTime','boilerDayEndTime','boilerFixedChargeWindowEnabled','boilerDynamicCheapEnabled','boilerDynamicNormalEnabled','boilerDynamicExpensiveEnabled',
@@ -3044,6 +3055,7 @@ async function onHomeyReady(Homey) {
   }));
   const api = (method, path, body = {}) => new Promise((resolve, reject) => Homey.api(method, path, body, (err, value) => err ? reject(err) : resolve(value)));
   const visualProfileEditor = window.HomeFluxVisualWidgetProfiles.init({ api });
+  let supplementaryConfig = HomeFluxSupplementarySettings.normalize(null);
   const hvacPowerUi = window.HomeFluxHvacPower.init({ document, translate:translateUiText });
 
   // v0.3.41: normal startup uses one read-only API snapshot backed by the app's
@@ -3227,6 +3239,7 @@ async function onHomeyReady(Homey) {
   window.HomeFluxChargeStrategy.mount(q('chargeStrategyEditor'));
 
   function currentSettingValue(id) {
+    if (id === 'supplementarySettings') return {...supplementaryConfig,dynamic:{...supplementaryConfig.dynamic,avoidGridImportNormal:q('dynamicNormalAvoidGridImport').checked,avoidGridImportPeak:q('dynamicExpensiveAvoidGridImport').checked}};
     if (id === 'hvacPowerConfig') return hvacPowerUi.read();
     if (id === 'chargeStrategy') return window.HomeFluxChargeStrategy.read();
     if (id === 'highForecastDynamicPolicy') return Object.fromEntries(HomeFluxHighForecastPolicy.keys.map(key => [key, q(key).checked]));
@@ -4408,6 +4421,18 @@ async function onHomeyReady(Homey) {
     }
   }
 
+  function updateDynamicImportPolicyUi() {
+    for(const category of ['Normal','Expensive']) {
+      const active=q('dynamic'+category+'AvoidGridImport').checked;
+      const box=q('dynamic'+category+'Conflicts');if(box.disabled!==active)box.disabled=active;
+      for(const input of box.querySelectorAll('input,select,textarea')) {
+        const disabled=active || input.id==='highForecastDynamic'+category+'DischargeToTarget'
+          && !q('highForecastDynamic'+category+'BatterySave')?.checked;
+        if(input.disabled!==disabled)input.disabled=disabled;
+      }
+    }
+  }
+
   function renderConfiguredBehavior() {
     const text = key => t('contractBehavior.' + key);
     const floor = Math.max(Number(q('minSoc').value) || 0, Number(q('safetySoc').value) || 0,
@@ -4425,14 +4450,17 @@ async function onHomeyReady(Homey) {
     fill('fixed', [line(text('fixed'), policy(q('lowForecastFixedEnabled').checked,
       q('lowForecastFixedDischargeToTarget').checked), text('selfConsumption'))]);
     fill('dynamic', ['Cheap','Normal','Expensive'].map(category => {
+      const avoid=q('dynamic'+category+'AvoidGridImport')?.checked===true;
       const save = q('highForecastDynamic' + category + 'BatterySave');
       const exception = q('highForecastDynamic' + category + 'DischargeToTarget');
-      if (exception) exception.disabled = !save.checked;
+      if (exception) exception.disabled = avoid || !save.checked;
+      if(avoid)return line(text(category.toLowerCase()),text('avoidImport'),text('avoidImport'));
       return line(text(category.toLowerCase()), category === 'Expensive' && !q('lowForecastDynamicExpensiveEnabled').checked
         ? text('avoidImport') : policy(q('lowForecastDynamic' + category + 'Enabled').checked,
           q('lowForecastDynamic' + category + 'DischargeToTarget').checked), category === 'Expensive'
           ? text('avoidImport') : policy(save.checked, exception.checked));
     }));
+    updateDynamicImportPolicyUi();
     fill('tou', rates.map((rate, index) => {
       const field = document.querySelector(`[data-rate-i="${index}"][data-rate-k="highForecastDischargeToTarget"]`);
       if (field) field.disabled = rate.avoidGridImport || !rate.highForecastBatterySave;
@@ -4697,6 +4725,7 @@ async function onHomeyReady(Homey) {
   });
 
   function renderDynamicLogic(status = null) {
+    updateDynamicImportPolicyUi();
     const type = q('contractType').value;
     const hourly = type === 'dynamic_hour';
     const intervalMinutes = hourly ? 60 : 15;
@@ -4719,7 +4748,7 @@ async function onHomeyReady(Homey) {
     q('dynamicCheapRule').textContent = `${cheapHours} uur = ${cheapSlots} goedkoopste ${unit} van de dag. Ze hoeven niet aaneengesloten te zijn.`;
     q('dynamicChargeRule').textContent = `Netladen volgt het planningsdoel in een geselecteerd goedkoop ${hourly ? 'uur' : 'kwartier'} én wanneer de actuele gemiddelde SoC lager is dan het automatisch berekende forecast-doel.`;
     q('dynamicPowerRule').textContent = 'Nog benodigde batterij-energie wordt verdeeld over de resterende geselecteerde goedkope tijd en daarna begrensd door het totale en per-batterij laadmaximum.';
-    if (q('dynamicNormalChargeEnabled').checked) q('dynamicChargeRule').textContent += ` Netladen tijdens Normaal is ook toegestaan tot maximaal ${q('dynamicNormalChargeMaxSoc').value}% SoC en nooit boven het planningsdoel.`;
+    if (q('dynamicNormalChargeEnabled').checked && !q('dynamicNormalAvoidGridImport').checked) q('dynamicChargeRule').textContent += ` Netladen tijdens Normaal is ook toegestaan tot maximaal ${q('dynamicNormalChargeMaxSoc').value}% SoC en nooit boven het planningsdoel.`;
     q('dynamicExpensiveRule').textContent = `${expensiveHours} uur = ${expensiveSlots} duurste ${unit}. Daar gebruikt de EMS de batterij om netimport te vermijden, zolang Minimum SoC dit toelaat.`;
     q('dynamicNormalLabel').textContent = hourly ? 'Normale uren' : 'Normale kwartieren';
     q('dynamicNormalRule').textContent = t('contractBehavior.high') + ': ' + (!normalSave
@@ -4729,6 +4758,10 @@ async function onHomeyReady(Homey) {
     if (lowForecastCategories.length) {
       q('dynamicNormalRule').textContent += ` Lage-PV drempel ${lowForecastMin.toFixed(1)} kWh; Batterij sparen is geselecteerd voor: ${lowForecastCategories.join(', ')}.`;
     }
+
+    const avoidText=t('contractBehavior.avoidImport')+' · '+t('dynamicImportFloor').replace('{soc}',String(Math.max(Number(q('minSoc').value)||0,Number(q('safetySoc').value)||0)));
+    if(q('dynamicNormalAvoidGridImport').checked)q('dynamicNormalRule').textContent=avoidText;
+    if(q('dynamicExpensiveAvoidGridImport').checked)q('dynamicExpensiveRule').textContent=avoidText;
 
     if (!status) { renderConfiguredBehavior(); return; }
     if (!status.inputReady) {
@@ -4762,6 +4795,7 @@ async function onHomeyReady(Homey) {
   q('expensiveHours').addEventListener('input', () => renderDynamicLogic());
   q('peakShaveEnabled').addEventListener('change', () => renderDynamicLogic());
   q('peakLimitW').addEventListener('input', () => renderDynamicLogic());
+  for(const key of ['dynamicNormalAvoidGridImport','dynamicExpensiveAvoidGridImport'])q(key).addEventListener('change',()=>renderDynamicLogic());
   q('dynamicNormalChargeEnabled').addEventListener('change', () => renderDynamicLogic());
   q('dynamicNormalChargeMaxSoc').addEventListener('change', () => renderDynamicLogic());
   q('lowForecastDynamicCheapEnabled').addEventListener('change', () => renderDynamicLogic());
@@ -4968,6 +5002,12 @@ async function onHomeyReady(Homey) {
       ids.forEach((id) => {
         const injectionDefaults={injectionPriceDifferenceEnabled:false,injectionMinimumPriceDifference:.2,injectionSolarOverrideEnabled:false,injectionMinimumSolarSharePercent:50,injectionEnabled:false,injectionAutomaticEnabled:false,injectionMinimumPrice:.7,injectionExportCost:0,injectionStopSoc:40,injectionTargetW:3000,injectionLimitOptionalLoads:false};
         const value = snapshot[id]??injectionDefaults[id];
+        if (id === 'supplementarySettings') {
+          supplementaryConfig=HomeFluxSupplementarySettings.normalize(value);
+          q('dynamicNormalAvoidGridImport').checked=supplementaryConfig.dynamic.avoidGridImportNormal;
+          q('dynamicExpensiveAvoidGridImport').checked=supplementaryConfig.dynamic.avoidGridImportPeak;
+          q(id).value=JSON.stringify(supplementaryConfig);return;
+        }
         if (id === 'highForecastDynamicPolicy') {
           const policy = HomeFluxHighForecastPolicy.normalize(value, snapshot);
           for (const key of HomeFluxHighForecastPolicy.keys) q(key).checked = policy[key];
