@@ -11548,7 +11548,29 @@ class HomeFluxEmsApp extends Homey.App {
     const residualExportPvW = Math.max(0, -gridWithoutCurrentBatteryDischargeW);
     const pvCurtailmentHeadroomW = this.getPvCurtailmentHeadroomW(runtimeSettings);
     const nonBatteryPvW = Math.max(0, residualExportPvW + pvCurtailmentHeadroomW + flexibleEvPvPowerW);
-    const totalFlexiblePvW = Math.max(0, nonBatteryPvW + batteryPvChargeW);
+    // A battery command can precede its physical response and the next P1
+    // sample. Validate new PV starts against the existing live PV measurement.
+    const pvNow = Date.now();
+    const pvValue = parseFiniteInputNumber(this.state.pvPowerW);
+    const pvAt = Number(this.inputUpdatedAt?.pv) || 0;
+    const measuredPvFresh = Boolean(this.inputSeen?.pv) && pvValue !== null
+      && pvValue >= 0 && pvAt > 0 && pvAt <= pvNow && pvNow - pvAt <= 300000;
+    const houseReference = Number.isFinite(this.evBatteryHouseReferenceW)
+      ? this.evBatteryHouseReferenceW : this.evSessionDetection?.portfolioBaselineW;
+    const reconstructedHouseW = rawGridW + currentBatteryW
+      + (pvValue || 0) - currentFlexibleEvPowerW;
+    const householdW = Math.max(0, reconstructedHouseW,
+      Number.isFinite(houseReference) ? Math.max(0, houseReference) : 0);
+    const householdKnown = Number.isFinite(houseReference) || reconstructedHouseW >= 0;
+    const measuredFlexiblePvW = measuredPvFresh
+      ? Math.max(0, (householdKnown ? pvValue - householdW : 0) + pvCurtailmentHeadroomW)
+      : Infinity;
+    const reconstructedFlexiblePvW = Math.max(0, nonBatteryPvW + batteryPvChargeW);
+    // Existing sessions retain their current share for the ordinary hysteresis.
+    // All allocations still consume the same shared portfolio budget.
+    const totalFlexiblePvW = currentFlexibleEvPowerW > 0
+      ? reconstructedFlexiblePvW : Math.min(reconstructedFlexiblePvW, measuredFlexiblePvW);
+    let newSessionPvRemainingW = Math.max(0, measuredFlexiblePvW - currentFlexibleEvPowerW);
     const evPvSharePercent = batteryOutputEnabled ? this.getEvPvSharePercent(runtimeSettings) : 100;
 
     // The configured PV percentage is a PRIORITY split while both the home
@@ -11606,7 +11628,10 @@ class HomeFluxEmsApp extends Homey.App {
       const soc = socFreshness.fresh ? Number(input.soc) : NaN;
       const measuredCurrentA = input?.seen?.chargeCurrent ? Math.max(0, Number(input.chargeCurrentA) || 0) : 0;
       const actualCurrentA = this.getEvControlCurrentA(index, input, storedSettings);
-      const pvAvailableW = evPvPoolBudgetW;
+      const existingPvSession = this.isEvOutputPermittedFor(index)
+        && this.isEvOutputActiveFor(index, storedSettings);
+      const pvAvailableW = existingPvSession ? evPvPoolBudgetW
+        : Math.min(evPvPoolBudgetW, newSessionPvRemainingW);
       let decision = this.measureEvPlanningDecision(index, options.monitoringRoute || 'context', {
         settings,
         now: new Date(),
@@ -11632,6 +11657,10 @@ class HomeFluxEmsApp extends Homey.App {
       decision = this.applyEvPvSessionHysteresisFor(index, decision, result, settings, rawGridW);
       decision = this.applyEvNightSurplusEligibility(index, decision, settings, nightSurplusStatuses[index] || { active: false });
       decision = this.applyEvSessionEndLatch(index, decision);
+      if (!existingPvSession && currentFlexibleEvPowerW > 0) {
+        newSessionPvRemainingW = Math.max(0, newSessionPvRemainingW
+          - Math.max(0, Number(decision.pvRequestPowerW) || 0));
+      }
       decision = {
         ...decision,
         // Preserve the raw feedback for display; control uses measured

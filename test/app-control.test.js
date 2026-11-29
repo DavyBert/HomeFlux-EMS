@@ -1048,6 +1048,7 @@ function prepareBatteryAllocationFixture(app, settings) {
   app.state.evConnected = true;
   app.state.evChargeCurrentA = 0;
   app.state.gridPowerW = -3000;
+  app.state.pvPowerW = 3000; // This scenario represents actual solar export.
   app.state.lastTotalCommandW = 0;
   app.getPvCurtailmentHeadroomW = () => 0;
   app.getRuntimeSettings = settings => settings;
@@ -1084,6 +1085,7 @@ function prepareBatteryAllocationFixture(app, settings) {
   app.state.evConnected = true;
   app.state.evChargeCurrentA = 0;
   app.state.gridPowerW = -3000;
+  app.state.pvPowerW = 3000; // Actual solar export for this allocation fixture.
   app.state.lastTotalCommandW = 0;
   app.getPvCurtailmentHeadroomW = () => 0;
   app.getRuntimeSettings = settings => settings;
@@ -1202,6 +1204,7 @@ function prepareBatteryAllocationFixture(app, settings) {
   app.state.evConnected = true;
   app.state.evChargeCurrentA = 0;
   app.state.gridPowerW = -3000;
+  app.state.pvPowerW = 3000; // Actual solar export for this allocation fixture.
   app.state.lastTotalCommandW = 0;
   app.getPvCurtailmentHeadroomW = () => 0;
   app.getRuntimeSettings = settings => settings;
@@ -1256,6 +1259,7 @@ function prepareBatteryAllocationFixture(app, settings) {
     commands: [-10000], totalCommandW: -10000,
     gridChargeAssistW: 0, pvChargeW: 10000,
   };
+  app.state.pvPowerW = Math.max(0, -app.state.gridPowerW - app.state.lastTotalCommandW) + 500; // Solar supply including 500 W household load.
   prepareBatteryAllocationFixture(app, settings);
   const ev = app.coordinateEvBatteryPriority(result, settings);
   assert.equal(ev.desiredCurrentA, 10);
@@ -1293,6 +1297,7 @@ for (const [priority, expectedA] of [['ev_first', 9], ['battery_first', 0]]) {
     commands: [-8000], totalCommandW: -8000,
     gridChargeAssistW: 0, pvChargeW: 8000,
   };
+  app.state.pvPowerW = 7526; // 5200 W battery + 1826 W export + 500 W house.
   prepareBatteryAllocationFixture(app, settings);
   const ev = app.coordinateEvBatteryPriority(result, settings);
   assert.equal(ev.desiredCurrentA, expectedA);
@@ -1418,6 +1423,7 @@ for (const [priority, expectedA] of [['ev_first', 9], ['battery_first', 0]]) {
     pvSession: { active: false, rateId: '', overImportSince: 0 },
   }, null, null];
   app.state.gridPowerW = -10000;
+  app.state.pvPowerW = 10000; // Measured PV for the shared solar-budget scenario.
   app.state.lastTotalCommandW = 0;
   app.getPvCurtailmentHeadroomW = () => 0;
   app.getRuntimeSettings = settings => settings;
@@ -3209,6 +3215,7 @@ for (const [priority, expectedA] of [['ev_first', 9], ['battery_first', 0]]) {
   app.state.evConnected = true;
   app.state.evChargeCurrentA = 0;
   app.state.gridPowerW = -5000;
+  app.state.pvPowerW = 5000; // Actual PV for the unused-solar-share scenario.
   app.state.lastTotalCommandW = 0;
   app.getPvCurtailmentHeadroomW = () => 0;
   app.getRuntimeSettings = settings => settings;
@@ -3250,6 +3257,7 @@ for (const [priority, expectedA] of [['ev_first', 9], ['battery_first', 0]]) {
   app.state.evChargeCurrentA = 0;
   app.state.gridPowerW = -500;
   app.state.lastTotalCommandW = -4500;
+  app.state.pvPowerW = 5000; // 4500 W battery charge and 500 W measured export.
   app.getPvCurtailmentHeadroomW = () => 0;
   app.getRuntimeSettings = settings => settings;
   const settings = {

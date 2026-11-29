@@ -1,0 +1,50 @@
+[
+  {
+    "version": "1.5.15",
+    "node": "v22.23.5",
+    "iterations": 100,
+    "evs": 4,
+    "cpuMs": 2491.699,
+    "settingsReads": 0,
+    "settingsWrites": 0,
+    "extraTimers": 0,
+    "sample": 0,
+    "variant": "before"
+  },
+  {
+    "version": "1.5.16",
+    "node": "v22.23.5",
+    "iterations": 100,
+    "evs": 4,
+    "cpuMs": 2484.516,
+    "settingsReads": 0,
+    "settingsWrites": 0,
+    "extraTimers": 0,
+    "sample": 0,
+    "variant": "after"
+  },
+  {
+    "version": "1.5.15",
+    "node": "v22.23.5",
+    "iterations": 100,
+    "evs": 4,
+    "cpuMs": 2374.358,
+    "settingsReads": 0,
+    "settingsWrites": 0,
+    "extraTimers": 0,
+    "sample": 1,
+    "variant": "before"
+  },
+  {
+    "version": "1.5.16",
+    "node": "v22.23.5",
+    "iterations": 100,
+    "evs": 4,
+    "cpuMs": 2291.911,
+    "settingsReads": 0,
+    "settingsWrites": 0,
+    "extraTimers": 0,
+    "sample": 1,
+    "variant": "after"
+  }
+]

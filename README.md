@@ -262,3 +262,16 @@ De vroegere optie voor grotere batterijen wordt niet gebruikt of opnieuw ingevoe
 ### Aanvullende instellingenopslag
 
 Nieuwe instellingen staan per functionele categorie in één aanvullende Homey ManagerSettings-record `supplementarySettings`. `settings/supplementary-settings.js` beheert de schemawaarden en de geneste aanvullende groep in de centrale RAM-configuratie. De eerste opties staan onder `dynamic.avoidGridImportNormal` en `dynamic.avoidGridImportPeak`; `battery`, `ev`, `hvac`, `boiler` en `pv` zijn beschikbaar voor toekomstige aanvullingen. Bestaande instellingen en hun opslag blijven behouden. De aanvullende opslag wordt bij initialisatie en bij wijziging uitgelezen; de EMS-regelkring gebruikt uitsluitend de RAM-waarden. Ongewijzigde meldingen veroorzaken geen nieuwe planning. De laadtest-signature en bestaande Flow-kaarten behouden hun werking.
+
+
+## Release notes — 1.5.16
+
+**NL** — Opgelost: een verse PV-meting begrenst het zonneoverschot voor een nieuwe EV-laadstart. Vertraagde P1-injectie na batterijontlading kan daardoor bij gemeten 0 W PV geen onterechte PV-laadvrijgave meer veroorzaken. Houdt rekening met huisverbruik en een gedeeld EV-budget. Bestaande PV-sessies behouden hun hysterese. Zonder bruikbare PV-meting blijft de bestaande P1-regeling beschikbaar.
+
+**EN** — Fixed: fresh PV measurements bound the solar surplus available for a new EV charging start. Delayed P1 export after battery discharge can no longer grant a PV start when measured PV is zero. Accounts for household use and a shared EV budget. Existing PV sessions retain their hysteresis. The existing P1 control remains available without usable PV telemetry.
+
+**DE** — Behoben: Aktuelle PV-Messwerte begrenzen den Solarüberschuss für einen neuen EV-Ladestart. Verzögert gemeldete Netzeinspeisung nach Batterieentladung löst bei gemessenen 0 W PV keine PV-Ladefreigabe mehr aus. Hausverbrauch und gemeinsames EV-Budget werden berücksichtigt. Bestehende PV-Sitzungen behalten ihre Hysterese. Ohne nutzbare PV-Messung bleibt die bisherige P1-Regelung verfügbar.
+
+**FR** — Correction : les mesures PV récentes limitent le surplus solaire disponible pour un nouveau démarrage de recharge EV. Une injection P1 retardée après décharge de batterie ne déclenche plus une recharge PV lorsque la production mesurée est nulle. Le calcul tient compte de la consommation domestique et du budget EV partagé. Les sessions PV actives conservent leur hystérésis. La régulation P1 existante reste disponible sans mesure PV exploitable.
+
+**ES** — Corregido: las mediciones FV recientes limitan el excedente solar para un nuevo inicio de carga EV. La inyección P1 retrasada tras descargar la batería ya no autoriza una carga FV con producción medida de 0 W. Se consideran el consumo doméstico y el presupuesto EV compartido. Las sesiones FV activas conservan su histéresis. Sin mediciones FV utilizables se mantiene la regulación P1 existente.

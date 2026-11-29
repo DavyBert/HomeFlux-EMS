@@ -1,0 +1,31 @@
+{
+  "baseline": "1.5.15",
+  "release": "1.5.16",
+  "changed": [
+    ".homeychangelog.json",
+    ".homeycompose/app.json",
+    "README.md",
+    "app.js",
+    "app.json",
+    "package-lock.json",
+    "package.json",
+    "test/app-control.test.js"
+  ],
+  "added": [
+    "TECHNISCH-VERSLAG-1.5.16.md",
+    "test/ev-pv-start-cpu-1.5.16.cjs",
+    "test/ev-pv-start-scope-1.5.16.cjs",
+    "test/ev-pv-start-validation-1.5.16.test.js",
+    "validation/ev-pv-start-1.5.16/after.jsonl",
+    "validation/ev-pv-start-1.5.16/app-control.log",
+    "validation/ev-pv-start-1.5.16/before.jsonl",
+    "validation/ev-pv-start-1.5.16/cpu.json",
+    "validation/ev-pv-start-1.5.16/feature.log",
+    "validation/ev-pv-start-1.5.16/final-ev-recheck.log",
+    "validation/ev-pv-start-1.5.16/final-suite.log",
+    "validation/ev-pv-start-1.5.16/homey-validation.log",
+    "validation/ev-pv-start-1.5.16/reproduction.log",
+    "validation/ev-pv-start-1.5.16/scope.log"
+  ],
+  "deleted": []
+}
