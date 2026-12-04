@@ -35,7 +35,10 @@ const drain = async () => { for (let i = 0; i < 80; i++) await Promise.resolve()
       checks++;
 
       const controls = [...panel.querySelectorAll('input')];
-      assert.equal(controls.length, 11);
+      assert.equal(controls.length, 12);
+      assert.equal(q('injectionLookAheadHours').value, '8');
+      assert.equal(q('injectionLookAheadHours').disabled, true);
+      assert.equal(doc.querySelector('label[for="injectionLookAheadHours"]').textContent, t('Vooruitkijken voor injectie (uren)'));
       const values = () => controls.map(node => node.type === 'checkbox' ? node.checked : node.value);
       enable.checked = true;
       enable.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -77,6 +80,17 @@ const drain = async () => { for (let i = 0; i < 80; i++) await Promise.resolve()
         assert.deepEqual(h.alerts, []);
         assert(h.writes.some(write => write.key === 'injectionExportCost' && write.value === 0.1));
         assert.equal(h.snapshot.injectionExportCost, 0.1);
+        q('contractType').value = 'dynamic_quarter';
+        q('contractType').dispatchEvent(new w.Event('change', { bubbles: true }));
+        q('injectionAutomaticEnabled').checked = true;
+        q('injectionAutomaticEnabled').dispatchEvent(new w.Event('change', { bubbles: true }));
+        assert.equal(q('injectionLookAheadHours').disabled, false);
+        q('injectionLookAheadHours').value = '4';
+        q('injectionLookAheadHours').dispatchEvent(new w.Event('input', { bubbles: true }));
+        q('save').click();
+        await drain();
+        assert.deepEqual(h.snapshot.injectionSettings, {version:1,lookAheadHours:4});
+        assert(!h.writes.some(write=>write.key==='injectionLookAheadHours'));
         checks++;
       }
 

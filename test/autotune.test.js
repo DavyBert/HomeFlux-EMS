@@ -1,6 +1,16 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+
+// Keep seven evidence days in one season, including near month boundaries.
+const NativeDate = Date;
+const testNow = NativeDate.parse('2026-12-15T12:00:00Z');
+global.Date = class extends NativeDate {
+  constructor(...args) { super(...(args.length ? args : [testNow])); }
+  static now() { return testNow; }
+};
+process.on('exit', () => { global.Date = NativeDate; });
+
 const Module = require('node:module');
 const originalLoad = Module._load;
 Module._load = function load(request, parent, isMain) {

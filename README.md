@@ -275,3 +275,16 @@ Nieuwe instellingen staan per functionele categorie in één aanvullende Homey M
 **FR** — Correction : les mesures PV récentes limitent le surplus solaire disponible pour un nouveau démarrage de recharge EV. Une injection P1 retardée après décharge de batterie ne déclenche plus une recharge PV lorsque la production mesurée est nulle. Le calcul tient compte de la consommation domestique et du budget EV partagé. Les sessions PV actives conservent leur hystérésis. La régulation P1 existante reste disponible sans mesure PV exploitable.
 
 **ES** — Corregido: las mediciones FV recientes limitan el excedente solar para un nuevo inicio de carga EV. La inyección P1 retrasada tras descargar la batería ya no autoriza una carga FV con producción medida de 0 W. Se consideran el consumo doméstico y el presupuesto EV compartido. Las sesiones FV activas conservan su histéresis. Sin mediciones FV utilizables se mantiene la regulación P1 existente.
+
+
+## Release notes — 1.5.17
+
+**NL** — Opgelost: tijdens geldige HVAC-stuurmomenten worden extern gewijzigde setpoints en vereiste verwarmings-/koelmodi opnieuw uitgevoerd, ook als het gewenste commando eerder al is verstuurd. Feedback alleen start geen stuurmoment. Afzonderlijke begrensde uitvoerregistratie per HVAC voorkomt herhaling terwijl feedback onderweg is.
+
+**EN** — Fixed: valid HVAC control moments reapply externally changed setpoints and required heating/cooling modes, even when the desired command was sent before. Feedback alone does not start a control moment. Bounded execution receipts per HVAC prevent repeated commands while feedback is pending.
+
+**DE** — Behoben: Bei gültigen HVAC-Steuerzeitpunkten werden extern geänderte Solltemperaturen und erforderliche Heiz-/Kühlmodi erneut gesetzt. Rückmeldungen allein lösen keine Steuerung aus. Begrenzte Befehlsbestätigungen je HVAC verhindern Wiederholungen bei ausstehender Rückmeldung.
+
+**FR** — Correction : lors des commandes HVAC autorisées, les consignes et modes chauffage/climatisation modifiés extérieurement sont réappliqués. Un retour seul ne déclenche pas de commande. Un suivi limité par appareil évite les répétitions pendant l’attente du retour.
+
+**ES** — Corregido: en los momentos de control HVAC autorizados se restablecen las consignas y los modos de calefacción/refrigeración modificados externamente. La respuesta por sí sola no inicia el control. Un registro limitado por equipo evita repeticiones mientras se espera la respuesta.

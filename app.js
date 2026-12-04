@@ -27,6 +27,7 @@ const chargeStrategy = require('./lib/charge-strategy');
 const { BatteryNightPlanner } = require('./lib/battery-night-planner');
 const dynamicImportPolicy = require('./lib/dynamic-import-policy');
 const supplementarySettings = require('./settings/supplementary-settings');
+const injectionSettings = require('./settings/injection-settings');
 const { getBatteryNightPlanningInputs, prepareDynamicChargeDeferral, batteryNightTariff, prepareChargeStrategy } = require('./lib/ems-engine');
 
 const Homey = require('homey');
@@ -44,6 +45,7 @@ const savingsHistory = require('./lib/savings-history');
 const hvacPermanent = require('./lib/hvac-permanent');
 const hvacPresentation = require('./lib/hvac-presentation');
 const hvacFeedback = require('./lib/hvac-feedback');
+const hvacParameterFeedback = require('./lib/hvac-parameter-feedback');
 const hvacCoordination = require('./lib/hvac-coordination');
 const hvacPowerConfig = require('./lib/hvac-power-config');
 const flowOutputKeepalive = require('./lib/flow-output-keepalive');
@@ -480,6 +482,7 @@ class HomeFluxEmsApp extends Homey.App {
     await this.migrateSettings();
     await this.ensureDefaults();
     supplementarySettings.load(this);
+    injectionSettings.load(this);
     this.refreshSettingsCache();
     wafPresentation.loadPreferences(this);
     hvacPowerConfig.load(this);
@@ -535,6 +538,13 @@ class HomeFluxEmsApp extends Homey.App {
     this.settingsListener = async key => {
       if (this.shuttingDown) return;
       try {
+        if (key === injectionSettings.KEY) {
+          const previous = injectionSettings.get(this).lookAheadHours;
+          if (injectionSettings.load(this) && previous !== injectionSettings.get(this).lookAheadHours) {
+            this.refreshInjectionConfiguration();
+          }
+          return;
+        }
         if (key === supplementarySettings.KEY) {
           if (!supplementarySettings.load(this)) return;
           if (batteryResponseTest.active(this)) await batteryResponseTest.stop(this,'Instellingen gewijzigd tijdens de reactietest.');
@@ -846,7 +856,21 @@ class HomeFluxEmsApp extends Homey.App {
     this.recordDiagnosticSetting(key, this.settingsCache[key]);
   }
 
+  refreshInjectionConfiguration() {
+    injection.invalidatePlan(this);
+    this.widgetStatusSettingsRevision = (this.widgetStatusSettingsRevision || 0) + 1;
+    this.requestContextEvaluate(true, 'setting:injectionSettings');
+  }
+
   setSetting(key, value) {
+    if (key === injectionSettings.KEY) {
+      const previous = injectionSettings.get(this).lookAheadHours;
+      const config = injectionSettings.normalize({ ...injectionSettings.get(this), ...value });
+      if (!injectionSettings.load(this, config)) return;
+      this.homey.settings.set(key, config);
+      if (previous !== config.lookAheadHours) this.refreshInjectionConfiguration();
+      return;
+    }
     if (key === supplementarySettings.KEY) {
       const config=supplementarySettings.normalize(value);
       if (JSON.stringify(supplementarySettings.get(this))===JSON.stringify(config)) return;
@@ -1450,6 +1474,7 @@ class HomeFluxEmsApp extends Homey.App {
     // the RAM cache and does not run the EMS engine or rebuild planning.
     const settings = { ...this.getSettings(),
       supplementarySettings: supplementarySettings.get(this),
+      injectionSettings: injectionSettings.get(this),
       hvacPowerConfig: hvacPowerConfig.get(this),
       wafBatterySavingEnabled: this.wafPreferences?.wafBatterySavingEnabled ?? true,
       wafMinCheapMinutes: this.wafPreferences?.wafMinCheapMinutes ?? 90,
@@ -3854,7 +3879,7 @@ class HomeFluxEmsApp extends Homey.App {
     const now = Date.now();
     const settings = this.getSettings();
     this.updateBalanceHealth(null, settings);
-    injection.tick(this,settings,now,false);
+    injection.tick(this,settings,now,false,true,true);
     this.runSlowHeartbeatHousekeeping(now, settings);
     const activated = this.checkNightPlanningFallback(now);
     if (activated) return;
@@ -7249,7 +7274,8 @@ class HomeFluxEmsApp extends Homey.App {
       this.inputSeen.hvac.mode = true;
       this.inputUpdatedAt.hvac.mode = Date.now();
       hvacFeedback.receive(this, 0);
-      if (changed) { hvacPermanent.inputChanged(this, 0, 'mode', nextMode); this.requestContextEvaluate(false, 'hvac1_mode'); }
+      hvacParameterFeedback.receive(this,0,'mode');
+      if (changed) hvacPermanent.inputChanged(this, 0, 'mode', nextMode);
       return true;
     });
 
@@ -7269,7 +7295,8 @@ class HomeFluxEmsApp extends Homey.App {
         && Math.abs(value - Number(this.lastPublishedHvacSetpoint)) < 0.11) {
         this.lastPublishedHvacSetpoint = value;
       }
-      if (changed) { hvacPermanent.inputChanged(this, 0, 'setpoint', value); this.requestContextEvaluate(false, 'hvac1_setpoint'); }
+      hvacParameterFeedback.receive(this,0,'setpoint');
+      if (changed) hvacPermanent.inputChanged(this, 0, 'setpoint', value);
       return true;
     });
 
@@ -7383,7 +7410,8 @@ class HomeFluxEmsApp extends Homey.App {
         runtime.seen.mode = true;
         runtime.updatedAt.mode = Date.now();
         hvacFeedback.receive(this, index);
-        if (changed) { hvacPermanent.inputChanged(this, index, 'mode', nextMode); this.requestContextEvaluate(false, `hvac${instance}_mode`); }
+        hvacParameterFeedback.receive(this,index,'mode');
+        if (changed) hvacPermanent.inputChanged(this, index, 'mode', nextMode);
         return true;
       });
       this.slotFlowCards.registerAction(`set_hvac${instance}_setpoint`, async args => {
@@ -7400,7 +7428,8 @@ class HomeFluxEmsApp extends Homey.App {
         if (Number.isFinite(Number(runtime.lastPublishedSetpoint)) && Math.abs(value - Number(runtime.lastPublishedSetpoint)) < 0.11) {
           runtime.lastPublishedSetpoint = value;
         }
-        if (changed) { hvacPermanent.inputChanged(this, index, 'setpoint', value); this.requestContextEvaluate(false, `hvac${instance}_setpoint`); }
+        hvacParameterFeedback.receive(this,index,'setpoint');
+        if (changed) hvacPermanent.inputChanged(this, index, 'setpoint', value);
         return true;
       });
       this.slotFlowCards.registerAction(`set_hvac${instance}_fan_speed`, async args => {
@@ -13782,6 +13811,7 @@ class HomeFluxEmsApp extends Homey.App {
         const next = slot.pending;
         slot.pending = null;
         if(next.moduleControlOff&&safeIndex<this.getHvacCount()&&this.getHvacInstanceSettings(safeIndex).hvacEnabled)continue;
+        hvacParameterFeedback.prepare(this,safeIndex,next);
         const learningCandidate = hvacPermanent.legacyCandidate(this, safeIndex, next);
         if (!hvacPermanent.beforePublish(this, safeIndex, next)) continue;
         if(next.permanent&&next.outputChanged===false){
@@ -13797,7 +13827,7 @@ class HomeFluxEmsApp extends Homey.App {
           const before = ['Power','Mode','Setpoint','FanSpeed'].map(k=>receipt?.[key+k]);
           await this._publishHvacDecisionNowFor(safeIndex, next);
           const after = ['Power','Mode','Setpoint','FanSpeed'].map(k=>receipt?.[key+k]);
-          next.actualControlChange=before.some((value,i)=>value!==after[i])
+          next.actualControlChange=Boolean(next.hvacParameterCorrectionSent)||before.some((value,i)=>value!==after[i])
             ||Boolean(!next.hvacPowerRetry&&next.hvacRestartFromFeedback&&next.powerCommand===true&&next.outputChanged===true&&!next.waiting);
           if(!next.permanent&&next.actualControlChange) {
             this.withHvacRuntime(safeIndex,()=>{this.lastHvacControlAt=Date.now();});
@@ -13879,19 +13909,22 @@ class HomeFluxEmsApp extends Homey.App {
         injectionGuard.sent.powerCommand=on;
       }
     }
-    if (decision.modeCommand && Boolean(settings.hvacAllowModeControl) && decision.modeCommand !== runtime.lastPublishedMode) {
+    if (decision.modeCommand && Boolean(settings.hvacAllowModeControl) && (decision.modeCommand !== runtime.lastPublishedMode || decision.hvacRepeatMode)) {
       if(!injectionGuard.allowed())return;
+      const requestedAt = Date.now();
       if (triggers.mode) await triggers.mode.trigger(this.localizeDisplayTokens({ mode: String(decision.modeCommand), reason: String(decision.reason || '') }));
       runtime.lastPublishedMode = String(decision.modeCommand);
+      hvacParameterFeedback.sent(this,index,'mode',decision.modeCommand,requestedAt,decision);
       injectionGuard.sent.modeCommand=decision.modeCommand;
     }
     if (decision.setpointCommand !== null && Number.isFinite(Number(decision.setpointCommand)) && Boolean(settings.hvacAllowSetpointControl)) {
       const setpoint = Math.round(Number(decision.setpointCommand) * 2) / 2;
-      if (decision.forceAutomaticOff || runtime.lastPublishedSetpoint === null || !Number.isFinite(Number(runtime.lastPublishedSetpoint)) || Math.abs(setpoint - Number(runtime.lastPublishedSetpoint)) >= 0.1) {
+      if (decision.hvacRepeatSetpoint || decision.forceAutomaticOff || runtime.lastPublishedSetpoint === null || !Number.isFinite(Number(runtime.lastPublishedSetpoint)) || Math.abs(setpoint - Number(runtime.lastPublishedSetpoint)) >= 0.1) {
         if(!injectionGuard.allowed())return;
         const requestedAt = Date.now();
         if (triggers.setpoint) await triggers.setpoint.trigger(this.localizeDisplayTokens({ setpoint, reason: String(decision.reason || '') }));
         runtime.lastPublishedSetpoint = setpoint;
+        hvacParameterFeedback.sent(this,index,'setpoint',setpoint,requestedAt,decision);
         injectionGuard.sent.setpointCommand=setpoint;
         (this.hvacSetpointRequests ||= [])[index] = {value:setpoint,at:requestedAt};
         if (runtime.baselineSetpoint !== null && Math.abs(setpoint - Number(runtime.baselineSetpoint)) < 0.1) runtime.lastControlAt = 0;
@@ -13942,21 +13975,24 @@ class HomeFluxEmsApp extends Homey.App {
         else this.hvacManagedPowerOn = false;
       }
     }
-    if (decision.modeCommand && Boolean(settings.hvacAllowModeControl) && decision.modeCommand !== this.lastPublishedHvacMode) {
+    if (decision.modeCommand && Boolean(settings.hvacAllowModeControl) && (decision.modeCommand !== this.lastPublishedHvacMode || decision.hvacRepeatMode)) {
       if(!injectionGuard.allowed())return;
+      const requestedAt = Date.now();
       if (this.hvacModeTrigger) await this.hvacModeTrigger.trigger(this.localizeDisplayTokens({ mode: String(decision.modeCommand), reason: String(decision.reason || '') }));
       this.lastPublishedHvacMode = String(decision.modeCommand);
+      hvacParameterFeedback.sent(this,0,'mode',decision.modeCommand,requestedAt,decision);
       injectionGuard.sent.modeCommand=decision.modeCommand;
       const token = this.tokens.get('emshvacmode');
       if (token) await token.setValue(String(decision.modeCommand));
     }
     if (decision.setpointCommand !== null && Number.isFinite(Number(decision.setpointCommand)) && Boolean(settings.hvacAllowSetpointControl)) {
       const setpoint = Math.round(Number(decision.setpointCommand) * 2) / 2;
-      if (decision.forceAutomaticOff || this.lastPublishedHvacSetpoint === null || this.lastPublishedHvacSetpoint === undefined || !Number.isFinite(Number(this.lastPublishedHvacSetpoint)) || Math.abs(setpoint - Number(this.lastPublishedHvacSetpoint)) >= 0.1) {
+      if (decision.hvacRepeatSetpoint || decision.forceAutomaticOff || this.lastPublishedHvacSetpoint === null || this.lastPublishedHvacSetpoint === undefined || !Number.isFinite(Number(this.lastPublishedHvacSetpoint)) || Math.abs(setpoint - Number(this.lastPublishedHvacSetpoint)) >= 0.1) {
         if(!injectionGuard.allowed())return;
         const requestedAt = Date.now();
         if (this.hvacSetpointTrigger) await this.hvacSetpointTrigger.trigger(this.localizeDisplayTokens({ setpoint, reason: String(decision.reason || '') }));
         this.lastPublishedHvacSetpoint = setpoint;
+        hvacParameterFeedback.sent(this,0,'setpoint',setpoint,requestedAt,decision);
         injectionGuard.sent.setpointCommand=setpoint;
         (this.hvacSetpointRequests ||= [])[0] = {value:setpoint,at:requestedAt};
         const token = this.tokens.get('emshvacsetpoint');
@@ -15646,7 +15682,7 @@ class HomeFluxEmsApp extends Homey.App {
     this.recordDiagnosticCounter('fastRequests');
     const now = Date.now();
     const controlSettings = settingsSnapshot || this.getSettings();
-    injection.tick(this,controlSettings,now,false);
+    injection.tick(this,controlSettings,now,false,true);
     const pauseInfo = this.getBatteryCommandPauseInfo(now, controlSettings);
     if (pauseInfo.active) {
       this.recordDiagnosticCounter('fastPaused');
@@ -16101,6 +16137,7 @@ class HomeFluxEmsApp extends Homey.App {
 
       const readiness = this.getInputReadiness(storedSettings, { preparedPrices: true });
       const result = this.createSafetyResult(calculated, settings, readiness);
+      injection.tagResult(this, result, now);
       this.applyCachedEvBatteryCoordination(result, storedSettings, now);
       phaseGuard.apply(this,result,storedSettings,now);
 
@@ -16189,6 +16226,7 @@ class HomeFluxEmsApp extends Homey.App {
 
       const readiness = this.getInputReadiness(storedSettings, { preparedPrices: true });
       const result = this.createSafetyResult(calculated, settings, readiness);
+      injection.tagResult(this, result, now);
       const rawCandidateTotalW = Number(result.candidateTotalCommandW) || 0;
       this.coordinateEvBatteryPriority(result, storedSettings);
       this.cacheEvBatteryCoordination(rawCandidateTotalW, result, now);
@@ -16870,6 +16908,7 @@ class HomeFluxEmsApp extends Homey.App {
       // fresh EMS calculation is scheduled for the first allowed switch moment.
       const effectiveInternalCommands = await this.publishSplitBatteryCommands(internalCommands, settings, {
         injectionActive: result.injectionActive, injectionTargetW: result.injectionTargetW,
+        injectionPlanSlot: result.injectionPlanSlot,
         injectionStop: Boolean(result.injectionStop),
       });
       const effectiveInternalTotal = effectiveInternalCommands.reduce((sum, value) => sum + (Number(value) || 0), 0);
@@ -16968,7 +17007,7 @@ class HomeFluxEmsApp extends Homey.App {
         this.requestContextEvaluate(false, 'battery_output_changed', 0, false, false);
       }
       injection.published(this,result);
-      flowOutputKeepalive.remember(this, publishedFlowTokens, publishedFlowState, internalCommands, settings);
+      flowOutputKeepalive.remember(this, publishedFlowTokens, publishedFlowState, internalCommands, settings, Date.now(), result.injectionPlanSlot);
     } catch (err) {
       if(settings.phaseGuard?.enabled&&Number(settings.phaseGuard.phases)===3){const runtime=this.phaseGuardRuntime ||= {};runtime.publicationUncertain=true;}
       this.recordDiagnosticBatteryOutput(result, 'failed', this.inFlightBatteryCommands, err);
@@ -17469,7 +17508,15 @@ class HomeFluxEmsApp extends Homey.App {
     preview.injectionActive = Boolean(this.injectionRuntime?.active && storedSettings.injectionEnabled);
     const widgetTokens = this.getEmsWidgetTokens(preview, statusNow);
     preview.decisionText = widgetTokens.emsdecision;
-    preview.decisionReason = widgetTokens.emsdecisionreasons;
+    const injectionStatus = injection.status(this);
+    if (injectionStatus.plan) {
+      const label = injectionStatus.plan.active ? 'Actief gepland injectieblok' : 'Gepland injectieblok';
+      const when = new Intl.DateTimeFormat(this.displayLanguage(), {
+        timeZone: storedSettings.timezone, day:'numeric', month:'short', hour:'2-digit', minute:'2-digit',
+      }).format(injectionStatus.plan.startAt);
+      preview.decisionReason = [widgetTokens.emsdecisionreasons, this.translateDisplay(label) + ' · ' + when]
+        .filter(Boolean).join(' · ');
+    } else preview.decisionReason = widgetTokens.emsdecisionreasons;
     preview.homeyEnergy = this.getHomeyEnergyStatus(storedSettings, new Date(statusNow));
     preview.homeyEnergySource = this.getRawHomeyEnergyStatus(storedSettings, new Date(statusNow));
     preview.externalEnergy = this.getExternalEnergyStatus(storedSettings, new Date(statusNow));
@@ -17724,7 +17771,7 @@ class HomeFluxEmsApp extends Homey.App {
     };
 
     return this.localizeDisplay({
-      injection:injection.status(this),
+      injection:injectionStatus,
       phaseGuard: phaseGuard.status(this,storedSettings,statusNow),
       phaseGuardOutput: this.phaseGuardStatus || null,
       batteryPhaseDetection: require('./lib/phase-detection').status(this),
@@ -17976,8 +18023,8 @@ class HomeFluxEmsApp extends Homey.App {
       const now = Date.now();
       if (Number.isFinite(Number(body.hvac.roomTemperatureC))) { this.state.hvacRoomTemperatureC = Number(body.hvac.roomTemperatureC); this.inputSeen.hvac.roomTemperature = true; this.inputUpdatedAt.hvac.roomTemperature = now; contextInputChanged = true; }
       if (Number.isFinite(Number(body.hvac.outdoorTemperatureC))) { this.state.hvacOutdoorTemperatureC = Number(body.hvac.outdoorTemperatureC); this.inputSeen.hvac.outdoorTemperature = true; this.inputUpdatedAt.hvac.outdoorTemperature = now; contextInputChanged = true; }
-      if (body.hvac.mode !== undefined) { if (this.state.hvacMode !== String(body.hvac.mode || 'off')) require('./lib/hvac-learning').inputChanged(this, 0, 'mode', String(body.hvac.mode || 'off')); this.state.hvacMode = String(body.hvac.mode || 'off'); this.inputSeen.hvac.mode = true; this.inputUpdatedAt.hvac.mode = now; contextInputChanged = true; }
-      if (Number.isFinite(Number(body.hvac.setpointC))) { if (this.state.hvacSetpointC !== Number(body.hvac.setpointC)) require('./lib/hvac-learning').inputChanged(this, 0, 'setpoint', Number(body.hvac.setpointC)); this.state.hvacSetpointC = Number(body.hvac.setpointC); this.inputSeen.hvac.setpoint = true; this.inputUpdatedAt.hvac.setpoint = now; contextInputChanged = true; }
+      if (body.hvac.mode !== undefined) { if (this.state.hvacMode !== String(body.hvac.mode || 'off')) require('./lib/hvac-learning').inputChanged(this, 0, 'mode', String(body.hvac.mode || 'off')); this.state.hvacMode = String(body.hvac.mode || 'off'); this.inputSeen.hvac.mode = true; this.inputUpdatedAt.hvac.mode = now; hvacParameterFeedback.receive(this,0,'mode'); }
+      if (Number.isFinite(Number(body.hvac.setpointC))) { if (this.state.hvacSetpointC !== Number(body.hvac.setpointC)) require('./lib/hvac-learning').inputChanged(this, 0, 'setpoint', Number(body.hvac.setpointC)); this.state.hvacSetpointC = Number(body.hvac.setpointC); this.inputSeen.hvac.setpoint = true; this.inputUpdatedAt.hvac.setpoint = now; hvacParameterFeedback.receive(this,0,'setpoint'); }
       if (Number.isFinite(Number(body.hvac.fanSpeed))) { if (this.state.hvacFanSpeed !== Math.max(0, Number(body.hvac.fanSpeed))) require('./lib/hvac-learning').inputChanged(this, 0, 'fan', Math.max(0, Number(body.hvac.fanSpeed))); this.state.hvacFanSpeed = Math.max(0, Number(body.hvac.fanSpeed)); this.inputSeen.hvac.fanSpeed = true; this.inputUpdatedAt.hvac.fanSpeed = now; contextInputChanged = true; }
     }
     if (Array.isArray(body.evs)) {
@@ -18008,8 +18055,8 @@ class HomeFluxEmsApp extends Homey.App {
         if (!runtime) return;
         const now = Date.now();
         if (Number.isFinite(Number(value.roomTemperatureC))) { runtime.state.roomTemperatureC = Number(value.roomTemperatureC); runtime.seen.roomTemperature = true; runtime.updatedAt.roomTemperature = now; contextInputChanged = true; }
-        if (value.mode !== undefined) { if (runtime.state.mode !== String(value.mode || 'off')) require('./lib/hvac-learning').inputChanged(this, index, 'mode', String(value.mode || 'off')); runtime.state.mode = String(value.mode || 'off'); runtime.seen.mode = true; runtime.updatedAt.mode = now; contextInputChanged = true; }
-        if (Number.isFinite(Number(value.setpointC))) { if (runtime.state.setpointC !== Number(value.setpointC)) require('./lib/hvac-learning').inputChanged(this, index, 'setpoint', Number(value.setpointC)); runtime.state.setpointC = Number(value.setpointC); runtime.seen.setpoint = true; runtime.updatedAt.setpoint = now; contextInputChanged = true; }
+        if (value.mode !== undefined) { if (runtime.state.mode !== String(value.mode || 'off')) require('./lib/hvac-learning').inputChanged(this, index, 'mode', String(value.mode || 'off')); runtime.state.mode = String(value.mode || 'off'); runtime.seen.mode = true; runtime.updatedAt.mode = now; hvacParameterFeedback.receive(this,index,'mode'); }
+        if (Number.isFinite(Number(value.setpointC))) { if (runtime.state.setpointC !== Number(value.setpointC)) require('./lib/hvac-learning').inputChanged(this, index, 'setpoint', Number(value.setpointC)); runtime.state.setpointC = Number(value.setpointC); runtime.seen.setpoint = true; runtime.updatedAt.setpoint = now; hvacParameterFeedback.receive(this,index,'setpoint'); }
         if (Number.isFinite(Number(value.fanSpeed))) { if (runtime.state.fanSpeed !== Math.max(0, Number(value.fanSpeed))) require('./lib/hvac-learning').inputChanged(this, index, 'fan', Math.max(0, Number(value.fanSpeed))); runtime.state.fanSpeed = Math.max(0, Number(value.fanSpeed)); runtime.seen.fanSpeed = true; runtime.updatedAt.fanSpeed = now; contextInputChanged = true; }
       });
     }

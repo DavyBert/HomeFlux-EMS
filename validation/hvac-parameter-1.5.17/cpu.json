@@ -1,0 +1,58 @@
+[
+  {
+    "version": "1.5.16",
+    "node": "v22.23.5",
+    "instances": 10,
+    "cycles": 100,
+    "cpuMs": 5619.232,
+    "persistentReads": 0,
+    "persistentWrites": 0,
+    "settingsCalls": 3200,
+    "extraTimers": 0,
+    "commands": 0,
+    "sample": 0,
+    "variant": "base"
+  },
+  {
+    "version": "1.5.17",
+    "node": "v22.23.5",
+    "instances": 10,
+    "cycles": 100,
+    "cpuMs": 4884.078,
+    "persistentReads": 0,
+    "persistentWrites": 0,
+    "settingsCalls": 3200,
+    "extraTimers": 0,
+    "commands": 0,
+    "sample": 0,
+    "variant": "new"
+  },
+  {
+    "version": "1.5.16",
+    "node": "v22.23.5",
+    "instances": 10,
+    "cycles": 100,
+    "cpuMs": 4818.933,
+    "persistentReads": 0,
+    "persistentWrites": 0,
+    "settingsCalls": 3200,
+    "extraTimers": 0,
+    "commands": 0,
+    "sample": 1,
+    "variant": "base"
+  },
+  {
+    "version": "1.5.17",
+    "node": "v22.23.5",
+    "instances": 10,
+    "cycles": 100,
+    "cpuMs": 4770.879,
+    "persistentReads": 0,
+    "persistentWrites": 0,
+    "settingsCalls": 3200,
+    "extraTimers": 0,
+    "commands": 0,
+    "sample": 1,
+    "variant": "new"
+  }
+]

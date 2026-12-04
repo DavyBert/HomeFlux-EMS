@@ -1,0 +1,37 @@
+{
+  "baseline": "1.5.16",
+  "release": "1.5.17",
+  "changed": [
+    ".homeychangelog.json",
+    ".homeycompose/app.json",
+    "README.md",
+    "app.js",
+    "app.json",
+    "lib/hvac-permanent.js",
+    "package-lock.json",
+    "package.json",
+    "test/autotune.test.js"
+  ],
+  "added": [
+    "TECHNISCH-VERSLAG-1.5.17.md",
+    "lib/hvac-parameter-feedback.js",
+    "test/hvac-parameter-correction-1.5.17.test.js",
+    "test/hvac-parameter-cpu-1.5.17.cjs",
+    "test/hvac-parameter-scope-1.5.17.cjs",
+    "validation/hvac-parameter-1.5.17/after.log",
+    "validation/hvac-parameter-1.5.17/autotune-baseline.log",
+    "validation/hvac-parameter-1.5.17/autotune-fixed-baseline.log",
+    "validation/hvac-parameter-1.5.17/autotune-recheck.log",
+    "validation/hvac-parameter-1.5.17/before.log",
+    "validation/hvac-parameter-1.5.17/confirmation.log",
+    "validation/hvac-parameter-1.5.17/cpu-concurrent.json",
+    "validation/hvac-parameter-1.5.17/cpu.json",
+    "validation/hvac-parameter-1.5.17/feature.log",
+    "validation/hvac-parameter-1.5.17/file-audit.json",
+    "validation/hvac-parameter-1.5.17/final-hvac-recheck.log",
+    "validation/hvac-parameter-1.5.17/final-suite.log",
+    "validation/hvac-parameter-1.5.17/homey-validation.log",
+    "validation/hvac-parameter-1.5.17/scope.log"
+  ],
+  "deleted": []
+}

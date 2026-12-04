@@ -1,4 +1,11 @@
 {
+  "1.5.17": {
+    "nl": "Opgelost: tijdens geldige HVAC-stuurmomenten worden extern gewijzigde setpoints en vereiste verwarmings-/koelmodi opnieuw uitgevoerd, ook als het gewenste commando eerder al is verstuurd. Feedback alleen start geen stuurmoment. Afzonderlijke begrensde uitvoerregistratie per HVAC voorkomt herhaling terwijl feedback onderweg is.",
+    "en": "Fixed: valid HVAC control moments reapply externally changed setpoints and required heating/cooling modes, even when the desired command was sent before. Feedback alone does not start a control moment. Bounded execution receipts per HVAC prevent repeated commands while feedback is pending.",
+    "de": "Behoben: Bei gültigen HVAC-Steuerzeitpunkten werden extern geänderte Solltemperaturen und erforderliche Heiz-/Kühlmodi erneut gesetzt. Rückmeldungen allein lösen keine Steuerung aus. Begrenzte Befehlsbestätigungen je HVAC verhindern Wiederholungen bei ausstehender Rückmeldung.",
+    "fr": "Correction : lors des commandes HVAC autorisées, les consignes et modes chauffage/climatisation modifiés extérieurement sont réappliqués. Un retour seul ne déclenche pas de commande. Un suivi limité par appareil évite les répétitions pendant l’attente du retour.",
+    "es": "Corregido: en los momentos de control HVAC autorizados se restablecen las consignas y los modos de calefacción/refrigeración modificados externamente. La respuesta por sí sola no inicia el control. Un registro limitado por equipo evita repeticiones mientras se espera la respuesta."
+  },
   "1.5.16": {
     "nl": "Opgelost: een verse PV-meting begrenst het zonneoverschot voor een nieuwe EV-laadstart. Vertraagde P1-injectie na batterijontlading kan daardoor bij gemeten 0 W PV geen onterechte PV-laadvrijgave meer veroorzaken. Houdt rekening met huisverbruik en een gedeeld EV-budget. Bestaande PV-sessies behouden hun hysterese. Zonder bruikbare PV-meting blijft de bestaande P1-regeling beschikbaar.",
     "en": "Fixed: fresh PV measurements bound the solar surplus available for a new EV charging start. Delayed P1 export after battery discharge can no longer grant a PV start when measured PV is zero. Accounts for household use and a shared EV budget. Existing PV sessions retain their hysteresis. The existing P1 control remains available without usable PV telemetry.",
