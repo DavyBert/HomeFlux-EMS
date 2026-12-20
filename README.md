@@ -288,3 +288,16 @@ Nieuwe instellingen staan per functionele categorie in één aanvullende Homey M
 **FR** — Correction : lors des commandes HVAC autorisées, les consignes et modes chauffage/climatisation modifiés extérieurement sont réappliqués. Un retour seul ne déclenche pas de commande. Un suivi limité par appareil évite les répétitions pendant l’attente du retour.
 
 **ES** — Corregido: en los momentos de control HVAC autorizados se restablecen las consignas y los modos de calefacción/refrigeración modificados externamente. La respuesta por sí sola no inicia el control. Un registro limitado por equipo evita repeticiones mientras se espera la respuesta.
+
+
+## Release notes — 1.5.18
+
+**NL** — Opgelost: een SoC-meting van een vorige EV-aansluiting kan de nieuwe laadsessie niet meer beëindigen. De eerste geldige SoC-meting telt ook wanneer het percentage gelijk blijft.
+
+**EN** — Fixed: an SoC reading from a previous EV connection can no longer end a new charging session. The first valid SoC reading counts even when the percentage is unchanged.
+
+**DE** — Behoben: Ein Ladestand aus einer früheren Fahrzeugverbindung kann einen neuen Ladevorgang nicht mehr beenden. Der erste gültige Ladestand wird auch bei unverändertem Prozentwert berücksichtigt.
+
+**FR** — Correction : une mesure du niveau de charge datant d’un précédent branchement du véhicule ne peut plus mettre fin à la nouvelle session de recharge. La première mesure valide est prise en compte même si le pourcentage reste identique.
+
+**ES** — Corregido: una lectura del estado de carga de una conexión anterior del vehículo ya no puede finalizar la nueva sesión de carga. La primera lectura válida se tiene en cuenta aunque el porcentaje no haya cambiado.

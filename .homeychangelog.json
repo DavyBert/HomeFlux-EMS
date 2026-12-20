@@ -1,4 +1,11 @@
 {
+  "1.5.18": {
+    "nl": "Opgelost: een SoC-meting van een vorige EV-aansluiting kan de nieuwe laadsessie niet meer beëindigen. De eerste geldige SoC-meting telt ook wanneer het percentage gelijk blijft.",
+    "en": "Fixed: an SoC reading from a previous EV connection can no longer end a new charging session. The first valid SoC reading counts even when the percentage is unchanged.",
+    "de": "Behoben: Ein Ladestand aus einer früheren Fahrzeugverbindung kann einen neuen Ladevorgang nicht mehr beenden. Der erste gültige Ladestand wird auch bei unverändertem Prozentwert berücksichtigt.",
+    "fr": "Correction : une mesure du niveau de charge datant d’un précédent branchement du véhicule ne peut plus mettre fin à la nouvelle session de recharge. La première mesure valide est prise en compte même si le pourcentage reste identique.",
+    "es": "Corregido: una lectura del estado de carga de una conexión anterior del vehículo ya no puede finalizar la nueva sesión de carga. La primera lectura válida se tiene en cuenta aunque el porcentaje no haya cambiado."
+  },
   "1.5.17": {
     "nl": "Opgelost: tijdens geldige HVAC-stuurmomenten worden extern gewijzigde setpoints en vereiste verwarmings-/koelmodi opnieuw uitgevoerd, ook als het gewenste commando eerder al is verstuurd. Feedback alleen start geen stuurmoment. Afzonderlijke begrensde uitvoerregistratie per HVAC voorkomt herhaling terwijl feedback onderweg is.",
     "en": "Fixed: valid HVAC control moments reapply externally changed setpoints and required heating/cooling modes, even when the desired command was sent before. Feedback alone does not start a control moment. Bounded execution receipts per HVAC prevent repeated commands while feedback is pending.",
