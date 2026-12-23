@@ -36,18 +36,48 @@ async function setup(type) {
   return h;
 }
 
+function assertNoStart(h) {
+  for (const { id, tokens } of h.flexible) {
+    if (id.endsWith('_charging_allowed_updated')) assert.equal(tokens.allowed_value, 0, id);
+    if (id.endsWith('_charge_current_updated')) assert.equal(tokens.charge_current, 0, id);
+    if (id.endsWith('_charge_mode_updated')) assert.equal(tokens.charge_mode, 'stop', id);
+  }
+}
+
+async function invalidSamples(h) {
+  const prior = slots.map(i => h.app.getEvInputSnapshot(i).updatedAt.soc);
+  for (const value of [[], [0], {}, false, null, '', '  ', 'invalid', -1, 101]) {
+    for (const i of slots) assert.equal(await soc(h, i, value), false);
+    await require('../api').setInput({ homey: { app: h.app }, body: apiFrame(slots.map(() => ({ soc: value }))) });
+  }
+  await apply(h);
+  for (const i of slots) {
+    const input = h.app.getEvInputSnapshot(i);
+    assert.equal(input.updatedAt.soc, prior[i]);
+    assert.equal(input.soc, 40);
+  }
+  assertNoStart(h);
+}
+
 async function fred(type) {
   const h = await setup(type);
+  h.flexible.length = 0;
+  advance(h);
+  await invalidSamples(h);
   advance(h);
   for (const i of slots) {
     await status(h, i, false);
     assert.equal(session(h, i).endedLatched, false, `EV ${i+1} disconnected`);
     assert.equal(session(h, i).endedReason, 'disconnected');
   }
+  h.flexible.length = 0;
   const old = h.now();
   advance(h);
   for (const i of slots) await status(h, i, true);
   await apply(h);
+  assertNoStart(h);
+  advance(h);
+  await invalidSamples(h);
   for (const i of slots) {
     const s = h.app.getEvInstanceSettings(i);
     assert.equal(s.evSocTargetCompletionFresh, false, `EV ${i+1} previous 40% is old`);
@@ -57,8 +87,12 @@ async function fred(type) {
     assert.equal(session(h, i).endedLatched, false, `EV ${i+1} ${type}: old 40% cannot finish the new 30% goal`);
   }
   advance(h);
-  for (const i of slots) await soc(h, i, 22);
-  await apply(h);
+  // Only one EV may start per evaluation.
+  for (const i of slots) {
+    await soc(h, i, 22);
+    await apply(h);
+    advance(h);
+  }
   const report = h.app.getPublicStatus(h.app.getSettings()).evs;
   for (const i of slots) {
     const d = report[i];

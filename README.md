@@ -301,3 +301,16 @@ Nieuwe instellingen staan per functionele categorie in één aanvullende Homey M
 **FR** — Correction : une mesure du niveau de charge datant d’un précédent branchement du véhicule ne peut plus mettre fin à la nouvelle session de recharge. La première mesure valide est prise en compte même si le pourcentage reste identique.
 
 **ES** — Corregido: una lectura del estado de carga de una conexión anterior del vehículo ya no puede finalizar la nueva sesión de carga. La primera lectura válida se tiene en cuenta aunque el porcentaje no haya cambiado.
+
+
+## Release notes — 1.5.19
+
+**NL** — Een geldige EV-SoC onder het standaarddoel heropent een automatisch afgesloten SoC-laadsessie. De bestaande laadvoorwaarden, Flow-stop en afgeronde kWh-planning blijven van toepassing.
+
+**EN** — A valid EV SoC below the default target reopens an automatically completed SoC charging session. Existing charging conditions, explicit Flow stops and completed kWh plans remain in effect.
+
+**DE** — Ein gültiger Fahrzeugladestand unter dem Standardziel öffnet eine automatisch abgeschlossene SoC-Ladesitzung erneut. Die bestehenden Ladebedingungen, explizite Flow-Stopps und abgeschlossene kWh-Pläne gelten weiterhin.
+
+**FR** — Une mesure valide du niveau de charge sous l’objectif par défaut rouvre une session terminée automatiquement sur ce critère. Les conditions de recharge, les arrêts explicites par Flow et les plans en kWh terminés restent applicables.
+
+**ES** — Una lectura válida del estado de carga inferior al objetivo predeterminado reabre una sesión completada automáticamente por ese criterio. Se mantienen las condiciones de carga, las paradas explícitas mediante Flow y los planes en kWh completados.

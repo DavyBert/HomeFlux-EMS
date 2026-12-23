@@ -892,6 +892,7 @@
     "De batterijconfiguratie of tekenrichting wijzigde tijdens de test. Voer de batterijtest opnieuw uit.": "Die Batteriekonfiguration oder das Befehlszeichen wurde während des Tests geändert. Führen Sie den Batterietest erneut durch.",
     "Batterijtest niet geslaagd · 0 W": "Batterietest fehlgeschlagen · 0 W",
     "Wachten op planning": "Warten auf Planung",
+    "Wachten op EV-SoC": "Warten auf den Fahrzeugladestand",
     "Wachten op batterij-SoC": "Warten auf Batterie-SoC",
     "Geen netladen gepland": "Keine Netzentgelte geplant",
     "Laden nodig · geen prijsdata": "Gebühren erforderlich · keine Preisdaten",

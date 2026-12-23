@@ -70,6 +70,9 @@ async function check(name, run) { const evidence = await run(); rows.push({ name
     });
     await check(`${type}: PV-only -> ${name}, then clouds, retains grid permission`, async () => {
       const h = await make(type);
+      await frame(h, { pv: 5200 });
+      assert.equal(actual(h), 0, 'wait for this connection’s SoC before a PV start');
+      await h.cards.get('set_ev1_soc').listener({soc:50});
       // PV starts now wait for the shared slow cadence, then the existing output gate.
       for (let n = 0; n < Math.ceil(h.app.getSlowControlIntervalMs()/1000)+25; n++) await frame(h, { pv: 5200 });
       assert(actual(h) > 0); await policy(h, name);
@@ -115,7 +118,9 @@ async function check(name, run) { const evidence = await run(); rows.push({ name
     return { totalEvW: Math.round(total), limitW: 17400 };
   });
   await check('Plain PV-only Smart still stops when solar disappears', async () => {
-    const h = await make('mode'); for (let n = 0; n < 25; n++) await frame(h, { pv: 5200 });
+    const h = await make('mode');
+    await h.cards.get('set_ev1_soc').listener({soc:50});
+    for (let n = 0; n < 25; n++) await frame(h, { pv: 5200 });
     assert(actual(h) > 0); for (let n = 0; n < 10; n++) await frame(h);
     assert.equal(actual(h), 0);
   });

@@ -76,6 +76,12 @@ const DIAGNOSTIC_SETTING_KEYS = {
   memory: 'diagnosticsMemoryEnabled',
 };
 
+function parseEvSoc(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const soc = parseFiniteInputNumber(value);
+  return soc !== null && soc >= 0 && soc <= 100 ? soc : null;
+}
+
 function parseFiniteInputNumber(value) {
   // Number(null), Number('') and Number(false) are all 0 in JavaScript. Flow/API
   // inputs must not let those missing/non-numeric values masquerade as a fresh
@@ -344,7 +350,7 @@ class HomeFluxEmsApp extends Homey.App {
       gridReleaseBlockedAt: 0,
       sessions: Array.from({ length: 4 }, () => ({
         state: 'idle', connectedAt: 0, startedAt: 0, endedAt: 0,
-        endedReason: '', endedLatched: false, socTargetReached: false, detectionSource: '',
+        endedReason: '', endedLatched: false, reopenBelowSoc: null, socTargetReached: false, detectionSource: '',
         lastChargingAt: 0, zeroCurrentSince: 0, loadAbsent: false,
         resumeSince: 0, resumeSamples: 0, resumeMode: '', lastLoadSampleAt: 0, observedModePowerW: null,
       })),
@@ -7218,11 +7224,11 @@ class HomeFluxEmsApp extends Homey.App {
 
     this.slotFlowCards.registerAction('set_ev1_soc', async args => {
       if (this.getEvCount() < 1) return true;
-      const soc = parseFiniteInputNumber(args.soc);
+      const soc = parseEvSoc(args.soc);
       if (soc === null) return false;
       const settings = this.getSettings();
       if (!Boolean(settings.evSocEnabled)) return true;
-      if (this.updateEvSocInput(0, soc, settings.evSocFreshnessMinutes)) {
+      if (this.updateEvSocInput(0, soc, settings)) {
         this.markEvPlanChanged(0, 'soc_feedback');
         this.requestContextEvaluate(false, 'ev1_soc');
       }
@@ -7355,11 +7361,11 @@ class HomeFluxEmsApp extends Homey.App {
 
       this.slotFlowCards.registerAction(`set_ev${instance}_soc`, async args => {
         if (index >= this.getEvCount()) return true;
-        const soc = parseFiniteInputNumber(args.soc);
+        const soc = parseEvSoc(args.soc);
         if (!this.getExtraEv(index) || soc === null) return false;
         const settings = this.getSettings();
         if (!Boolean(settings[this.getEvSettingKey(index, 'SocEnabled')])) return true;
-        if (this.updateEvSocInput(index, soc, settings[this.getEvSettingKey(index, 'SocFreshnessMinutes')])) {
+        if (this.updateEvSocInput(index, soc, settings)) {
           this.markEvPlanChanged(index, 'soc_feedback');
           this.requestContextEvaluate(false, `ev${instance}_soc`);
         }
@@ -9475,7 +9481,7 @@ class HomeFluxEmsApp extends Homey.App {
       }
       Object.assign(session, {
         state: 'waiting', connectedAt: now, startedAt: 0, endedAt: 0,
-        endedReason: '', endedLatched: false, socTargetReached: false, socReceivedInSession: false, detectionSource: '',
+        endedReason: '', endedLatched: false, reopenBelowSoc: null, socTargetReached: false, socReceivedInSession: false, detectionSource: '',
         lastChargingAt: 0, zeroCurrentSince: 0, loadAbsent: false,
         resumeSince: 0, resumeSamples: 0, resumeMode: '', lastLoadSampleAt: 0, observedModePowerW: null,
         baselineW: this.evSessionDetection.portfolioBaselineW !== null
@@ -9494,6 +9500,7 @@ class HomeFluxEmsApp extends Homey.App {
       socTargetReached: false,
       socReceivedInSession: false,
       endedLatched: false,
+      reopenBelowSoc: null,
       zeroCurrentSince: 0,
     });
     if (!this.getConnectedEvIndexes(settings).length && !this.hasEvModeHouseCommandLock(settings)) {
@@ -9703,7 +9710,7 @@ class HomeFluxEmsApp extends Homey.App {
     if (!session) return;
     session.socTargetReached = false;
     if (!['soc_target', 'energy_target'].includes(session.endedReason)) return;
-    Object.assign(session, { state: 'waiting', endedAt: 0, endedReason: '', endedLatched: false,
+    Object.assign(session, { state: 'waiting', endedAt: 0, endedReason: '', endedLatched: false, reopenBelowSoc: null,
       loadAbsent: true, resumeSince: 0, resumeSamples: 0, observedModePowerW: null });
   }
 
@@ -9718,10 +9725,19 @@ class HomeFluxEmsApp extends Homey.App {
       this.clearEvSessionOverrideFor(index);
       this.clearEvPvSessionFor(index);
     }
-    if (session && !session.endedLatched && decision.targetCompleted) {
-      this.markEvSessionEnded(index, decision.targetCompleted);
+    if (session && !session.endedLatched && decision.targetCompleted
+      && this.markEvSessionEnded(index, decision.targetCompleted)) {
+      if (decision.targetCompleted === 'soc_target' && decision.planningType === 'soc'
+        && decision.mode !== 'emergency' && decision.socFresh) {
+        session.reopenBelowSoc = decision.targetSoc;
+      }
     }
-    if (!session?.endedLatched) return decision;
+    // A previous connection's SoC cannot authorize a start or complete this goal.
+    // Apply this after PV hysteresis and night surplus, before allocating EV power.
+    const waitingForSoc = !session?.endedLatched && decision.connected && decision.enabled
+      && decision.socEnabled && decision.mode !== 'emergency' && !decision.energyPlanActive
+      && decision.afterSocTarget === 'stop' && session?.socReceivedInSession !== true;
+    if (!session?.endedLatched && !waitingForSoc) return decision;
     return {
       ...decision,
       allowed: false,
@@ -9741,19 +9757,20 @@ class HomeFluxEmsApp extends Homey.App {
       requestedChargeMode: 'stop',
       nightSurplusActive: false,
       nightSurplusAllocatedW: 0,
-      reason: session.endedReason === 'soc_target'
+      reason: waitingForSoc ? 'Wachten op EV-SoC' : session.endedReason === 'soc_target'
         ? 'Laadsessie voltooid · SoC-doel bereikt'
         : session.endedReason === 'energy_target'
           ? 'Laadsessie voltooid · gevraagde energie geleverd'
           : 'Laadsessie beëindigd via Flow · wacht op nieuwe aansluiting',
-      sessionEnded: true,
+      sessionEnded: !waitingForSoc,
     };
   }
 
   markEvSessionEnded(index, source = 'flow', now = Date.now()) {
     const session = this.getEvSessionDetectionRuntime(index);
     evPlanOptions.complete(this, index, source);
-    if (!session || session.endedLatched) return false;
+    // An explicit stop takes precedence even while a recoverable SoC goal is closed.
+    if (!session || (session.endedLatched && !(source === 'flow' && Number.isFinite(session.reopenBelowSoc)))) return false;
     this.rememberEvBatterySupply(index, index === 0 ? this.latestEvDecision : this.getExtraEv(index)?.latestDecision);
     this.evBatteryMeterLiveUntil = now + EV_CURRENT_FEEDBACK_MAX_MS;
     const input = this.getEvInputSnapshot(index);
@@ -9763,6 +9780,7 @@ class HomeFluxEmsApp extends Homey.App {
       endedReason: String(source || 'flow'),
       socTargetReached: false,
       endedLatched: Boolean(input?.connected),
+      reopenBelowSoc: null,
       detectionSource: String(session.detectionSource || 'flow'),
       zeroCurrentSince: 0,
     });
@@ -10666,11 +10684,12 @@ class HomeFluxEmsApp extends Homey.App {
     return true;
   }
 
-  updateEvSocInput(index, soc, freshnessMinutes, now = Date.now()) {
+  updateEvSocInput(index, soc, settings, now = Date.now()) {
     const runtime = index === 0 ? null : this.getExtraEv(index);
     const state = runtime ? runtime.state : this.state;
     const field = runtime ? 'soc' : 'evSoc';
     const normalized = Math.max(0, Math.min(100, soc));
+    const freshnessMinutes = settings[this.getEvSettingKey(index, 'SocFreshnessMinutes')];
     const wasFresh = this.getEvSocFreshness(index, { evSocFreshnessMinutes: freshnessMinutes }, now).fresh;
     const seen = runtime ? runtime.seen : this.inputSeen.ev;
     const updatedAt = runtime ? runtime.updatedAt : this.inputUpdatedAt.ev;
@@ -10683,6 +10702,14 @@ class HomeFluxEmsApp extends Homey.App {
     state[field] = normalized;
     seen.soc = true;
     updatedAt.soc = now;
+    // A cached value can arrive after plug-in. Let later valid telemetry reopen
+    // only an automatically completed default SoC goal, through the normal planner.
+    if (connected && session?.endedLatched && session.endedReason === 'soc_target'
+      && Number.isFinite(session.reopenBelowSoc) && soc >= 0 && soc < session.reopenBelowSoc
+      && settings[this.getEvSettingKey(index, 'SocEnabled')]) {
+      this.rearmEvCompletedTarget(index);
+      return true;
+    }
     return changed || !wasFresh || Boolean(firstInSession);
   }
 
@@ -18015,8 +18042,8 @@ class HomeFluxEmsApp extends Homey.App {
       const connectionChanged = body.ev.connected !== undefined && this.hasBooleanInputChanged(
         this.state.evConnected, Boolean(body.ev.connected), Boolean(this.inputSeen.ev.connected));
       if (this.updateEvStatusInput(0, body.ev.connected, body.ev.chargeCurrentA, now)) evStatusChanges.push({ index: 0, connectionChanged });
-      const soc = parseFiniteInputNumber(body.ev.soc);
-      if (soc !== null && this.updateEvSocInput(0, soc, this.getSettings().evSocFreshnessMinutes, now)) {
+      const soc = parseEvSoc(body.ev.soc);
+      if (soc !== null && this.updateEvSocInput(0, soc, this.getSettings(), now)) {
         this.markEvPlanChanged(0, 'api_soc');
         contextInputChanged = true;
       }
@@ -18038,9 +18065,8 @@ class HomeFluxEmsApp extends Homey.App {
         const connectionChanged = value.connected !== undefined && this.hasBooleanInputChanged(
           runtime.state.connected, Boolean(value.connected), Boolean(runtime.seen.connected));
         if (this.updateEvStatusInput(index, value.connected, value.chargeCurrentA, now)) evStatusChanges.push({ index, connectionChanged });
-        const soc = parseFiniteInputNumber(value.soc);
-        if (soc !== null && this.updateEvSocInput(index, soc,
-          this.getSettings()[this.getEvSettingKey(index, 'SocFreshnessMinutes')], now)) {
+        const soc = parseEvSoc(value.soc);
+        if (soc !== null && this.updateEvSocInput(index, soc, this.getSettings(), now)) {
           this.markEvPlanChanged(index, 'api_soc');
           contextInputChanged = true;
         }

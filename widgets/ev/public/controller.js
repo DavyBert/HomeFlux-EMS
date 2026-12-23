@@ -6,7 +6,10 @@
     let draft = {}, sequence = 0;
     function cancel(notify = true) { pending = null; if (notify) changed(); }
     function select(id) { selected = id; epoch++; draft = {}; current = null; cancel(); }
-    function update(plan) { current = plan; }
+    function update(plan) {
+      current = plan;
+      if (plan) draft = {};
+    }
     async function tap(key, change) {
       if (busy || !selected) return { ignored: true };
       if (!pending || pending.key !== key || now() >= pending.expiresAt || (Object.keys(change).length && JSON.stringify(pending.change) !== JSON.stringify(change))) {

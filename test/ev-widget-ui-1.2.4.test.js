@@ -121,6 +121,60 @@ async function session({status=false,scheduler=true,insights=true,switching=fals
  assert(draft.host.innerHTML.includes('Draft'));assert(draft.host.innerHTML.includes('60%'));
  assert.equal(draft.calls.filter(c=>c.method==='POST').length,0);
  reports.push('Incomplete selected target is visibly a local Draft, never a submitted or fictitious plan');
+ {
+  const {fixture}=require('./ev-work-harness');
+  const {installVirtualClearTimeout}=require('./pv-source-harness');
+  const {installVirtualDate}=require('./helpers/virtual-date.cjs');
+  const {getDashboard}=require('../widgets/ev/api');
+  const originalNow=Date.now,restoreTimers=installVirtualClearTimeout(),restoreDate=installVirtualDate();
+  try {
+   const h=await fixture({type:'current',batteries:0,batteryEnabled:false,chargeAllowed:true});
+   await h.setExternalSetting('evTargetSoc',30);
+   await h.setExternalSetting('evTargetTime','07:00');
+   await h.cards.get('set_ev1_soc').listener({soc:26});
+   await h.cards.get('set_ev1_soc_deadline').listener({target_soc:60,time:'12:00',guarantee:'yes'});
+   await h.start();await h.flush();
+   const widget=await session({language:'nl',count:1,insights:false});
+   const refresh=async()=>{
+    widget.setData(await getDashboard({homey:{app:h.app},query:{period:'day'}}));
+    widget.listeners['homeflux.ev.changed']();await widget.drain();
+   };
+   const values=()=>[...widget.host.innerHTML.matchAll(/class="goal">([^<]*)<\/span>/g)].map(m=>m[1]);
+   const marked=key=>new RegExp(`data-key="${key}"[^>]*class="active(?: |")`).test(widget.host.innerHTML);
+   await refresh();
+   assert.deepEqual(values(),['60%','12:00']);
+   assert(marked('goal0')&&marked('time1'));
+   assert.equal(await h.cards.get('clear_ev1_soc_deadline_override').listener({}),true);
+   await h.start();await h.flush();await refresh();
+   assert.equal(widget.data().evs[0].plan,null);
+   assert.equal(widget.data().evs[0].soc,26);
+   assert.deepEqual(values(),['30%','07:00']);
+   assert.match(widget.host.innerHTML,/class="applied-choice">30%<\/span>/);
+   assert(marked('time0'));
+   assert(!marked('goal0')&&!marked('time1'));
+   assert(!widget.host.innerHTML.includes('data-key="clear"'));
+
+   await h.setExternalSetting('evWidgetSoc1',30);
+   await refresh();
+   assert(marked('goal0')&&marked('time0'));
+   assert(!widget.host.innerHTML.includes('class="applied-choice"'));
+   const otherGoal={key:'goal1',change:JSON.stringify({target:{type:'soc',value:80}})};
+   await widget.click(otherGoal);await widget.click(otherGoal);
+   assert.deepEqual(values(),['80%','—']);
+   assert(marked('goal1')&&!marked('time0'));
+   await h.cards.get('set_ev1_soc_deadline').listener({target_soc:60,time:'12:00',guarantee:'yes'});
+   await refresh();
+   assert.deepEqual(values(),['60%','12:00']);
+   await h.setExternalSetting('evWidgetTime1','08:00');
+   assert.equal(await h.cards.get('clear_ev1_soc_deadline_override').listener({}),true);
+   await refresh();
+   assert.deepEqual(values(),['30%','07:00'],'an older draft does not reappear after an external plan is cleared');
+   assert.match(widget.host.innerHTML,/class="applied-choice">07:00<\/span>/);
+   assert(marked('goal0')&&!marked('time0'));
+   assert.equal(widget.calls.filter(c=>c.method==='POST').length,0);
+   reports.push('Real clear Flow restores the 30% and 07:00 widget markers; no override or write is created');
+  } finally {restoreTimers();restoreDate();Date.now=originalNow;}
+ }
  // Exercise the actual widget script and existing controller; changing views is local.
  for(const language of ['en','nl']){
   const status=await session({status:true,switching:true,language});

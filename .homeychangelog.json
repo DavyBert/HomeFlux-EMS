@@ -1,4 +1,11 @@
 {
+  "1.5.19": {
+    "nl": "Een geldige EV-SoC onder het standaarddoel heropent een automatisch afgesloten SoC-laadsessie. De bestaande laadvoorwaarden, Flow-stop en afgeronde kWh-planning blijven van toepassing.",
+    "en": "A valid EV SoC below the default target reopens an automatically completed SoC charging session. Existing charging conditions, explicit Flow stops and completed kWh plans remain in effect.",
+    "de": "Ein gültiger Fahrzeugladestand unter dem Standardziel öffnet eine automatisch abgeschlossene SoC-Ladesitzung erneut. Die bestehenden Ladebedingungen, explizite Flow-Stopps und abgeschlossene kWh-Pläne gelten weiterhin.",
+    "fr": "Une mesure valide du niveau de charge sous l’objectif par défaut rouvre une session terminée automatiquement sur ce critère. Les conditions de recharge, les arrêts explicites par Flow et les plans en kWh terminés restent applicables.",
+    "es": "Una lectura válida del estado de carga inferior al objetivo predeterminado reabre una sesión completada automáticamente por ese criterio. Se mantienen las condiciones de carga, las paradas explícitas mediante Flow y los planes en kWh completados."
+  },
   "1.5.18": {
     "nl": "Opgelost: een SoC-meting van een vorige EV-aansluiting kan de nieuwe laadsessie niet meer beëindigen. De eerste geldige SoC-meting telt ook wanneer het percentage gelijk blijft.",
     "en": "Fixed: an SoC reading from a previous EV connection can no longer end a new charging session. The first valid SoC reading counts even when the percentage is unchanged.",
